@@ -109,6 +109,25 @@ describe("dashboard HTTP client", () => {
 });
 
 describe("dashboard presentation", () => {
+  it("removes standalone chrome when rendered inside DevTools", () => {
+    vi.stubGlobal("window", { location: { search: "?embedded=true" } });
+
+    const markup = renderToStaticMarkup(
+      createElement(DashboardView, {
+        workspace,
+        endpointCount: 1,
+        tab: "setup",
+        notice: "",
+        error: "",
+        children: "Current runtime",
+        onTabChange: vi.fn(),
+      }),
+    );
+
+    expect(markup).toContain('class="screen embedded"');
+    expect(markup).not.toContain("Local development environment");
+  });
+
   it("offers the official API agreement template from the active Moksy server", () => {
     const markup = renderToStaticMarkup(
       createElement(SetupView, {
@@ -132,10 +151,8 @@ describe("dashboard presentation", () => {
         tab: "setup",
         notice: "Workspace reloaded",
         error: "Could not apply response",
-        pending: false,
         children: "Current runtime",
         onTabChange: vi.fn(),
-        onCopyUrl: vi.fn(),
       }),
     );
 
@@ -143,7 +160,9 @@ describe("dashboard presentation", () => {
     expect(markup).toContain("APIs");
     expect(markup).not.toContain("Testing");
     expect(markup).toContain("Current runtime");
-    expect(markup).toContain("localhost:4700");
+    expect(markup).not.toContain("localhost:4700");
+    expect(markup).not.toContain("Base URL");
+    expect(markup).not.toContain("Copy mock URL");
     expect(markup).toContain('role="status">Workspace reloaded');
     expect(markup).toContain('role="alert">Could not apply response');
   });

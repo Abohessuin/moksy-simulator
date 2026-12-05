@@ -26,7 +26,7 @@ npm install -D moksy
 
 ### 1. Prepare an API agreement
 
-Use the [API Agreement Template](./templates/API_Agreement_Template.docx) to define your endpoints, or start with the [Completed Example](./templates/API_Agreement_Two_Examples.docx).
+Use the [API Agreement Template](./src/API_Agreement_Template.docx) to define your endpoints, or start with the [Completed Example](./templates/API_Agreement_Two_Examples.docx).
 
 Save your agreement as `agreements/API_Agreement.docx`.
 
@@ -78,9 +78,7 @@ export function App() {
 }
 ```
 
-The launcher opens the dashboard in an iframe without leaving your application.
-
-By default, it connects to `http://127.0.0.1:4500`.
+The launcher opens `/_moksy` on your application's origin. In local development, have your app's proxy forward `/_moksy` and its subpaths to the same Moksy server as your mock API requests. Keep the agreement's `basePath` on the API routes only. You can use `loadConfig({ configPath: "./simulator.config.json" })` and `getMoksyServerOrigin(config)` from `moksy` on the server to read the shared settings and resolve the target.
 
 ## CLI
 
@@ -132,8 +130,59 @@ Relative file paths are resolved from the configuration file's location.
 
 Moksy uses structured Word agreements to define endpoints, request fields, response schemas, and validation rules.
 
-- [Blank API Agreement Template](./templates/API_Agreement_Template.docx)
+- [Blank API Agreement Template](./src/API_Agreement_Template.docx)
 - [Completed Agreement Example](./templates/API_Agreement_Two_Examples.docx)
+
+## AI-Powered Agreement Generation
+
+Already have a Technical Design Document (TDD), Swagger/OpenAPI specification, API contract, or existing technical documentation?
+
+Use your preferred AI assistant to convert it into a Moksy-compatible API Agreement without manually filling out the template.
+
+### How It Works
+
+1. Attach the official `API_Agreement_Template.docx`.
+2. Attach your existing technical documentation.
+3. Copy and paste the following prompt.
+4. Download the generated `.docx` agreement.
+5. Validate the agreement before running Moksy.
+
+### Copy-Paste Prompt
+
+```text
+Convert my attached technical documentation into a complete,
+executable Moksy API Agreement using the attached
+API_Agreement_Template.docx as the base document.
+
+Requirements:
+
+- Read both documents thoroughly.
+- Preserve every documented endpoint, HTTP method, path,
+  request field, response field, data type, validation rule,
+  authentication requirement, status code, error response,
+  and nested data structure.
+- Follow the template's exact structure, metadata labels,
+  headings, table columns, styles, and supported syntax.
+- Use consistent collections for related stateful endpoints.
+- Preserve filtering, searching, and pagination behavior
+  where supported.
+- Define parent objects and arrays before their children.
+- Ensure every endpoint declares a validation error response.
+- Do not invent API contracts, silently modify requirements,
+  or omit documented fields.
+- Report unsupported features, missing information, and
+  compatibility limitations in a separate report.
+- Remove all unresolved template placeholders.
+- Verify the generated agreement against every instruction
+  in the official template.
+- Run Moksy validation if available. Do not claim successful
+  validation unless it was actually performed.
+
+Return the completed agreement as a downloadable Microsoft
+Word (.docx) file, not Markdown or plain text.
+```
+
+Always validate the generated agreement using `moksy validate` before starting the mock server.
 
 ## Limitations
 

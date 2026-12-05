@@ -86,7 +86,6 @@ export function SetupView({
         <article className="panel">
           <h2>⌁ Current runtime</h2>
           <Stat label="Mock server" value="● Running" good />
-          <Stat label="Base URL" value={workspace.baseUrl} mono />
           <Stat label="Port" value={String(workspace.port)} />
           <Stat label="Seed" value={workspace.seed} />
           <Stat

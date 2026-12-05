@@ -37,6 +37,14 @@ export function createApp(options: ServerOptions): FastifyInstance {
 
   // 2. Custom 404 Route Not Found handler
   app.setNotFoundHandler((req, reply) => {
+    if (
+      options.dashboardEnabled !== false &&
+      req.method === 'GET' &&
+      req.url.split('?')[0] === '/'
+    ) {
+      return reply.redirect('/_moksy');
+    }
+
     reply
       .status(404)
       .header('content-type', SERVER_CONSTANTS.JSON_CONTENT_TYPE)

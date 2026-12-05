@@ -1,6 +1,6 @@
 {
   "name": "moksy",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "description": "API Simulator that turns API agreements into callable mock endpoints",
   "type": "module",
   "bin": {
@@ -21,7 +21,8 @@
   "files": [
     "dist",
     "bin",
-    "templates"
+    "templates",
+    "src/API_Agreement_Template.docx"
   ],
   "scripts": {
     "build": "rsbuild build && vite build --config vite.dashboard.config.ts && vite build --config vite.react.config.ts && tsc -p src/frontend/tsconfig.json",

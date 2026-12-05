@@ -41,11 +41,10 @@ describe("packaged React devtools", () => {
     expect(markup).not.toContain('role="dialog"');
   });
 
-  it("uses the standard Moksy dashboard address without consumer props", () => {
+  it("uses the dashboard route on the consumer origin", () => {
     const bundle = fs.readFileSync(bundlePath, "utf8");
-    expect(bundle).toContain("127.0.0.1");
-    expect(bundle).toContain("4500");
-    expect(bundle).toContain("/_moksy");
+    expect(bundle).toContain("/_moksy?embedded=true");
+    expect(bundle).not.toContain("127.0.0.1");
   });
 
   it("preserves the client boundary and external React without bundling server modules", () => {

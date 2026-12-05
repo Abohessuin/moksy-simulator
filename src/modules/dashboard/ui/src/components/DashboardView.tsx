@@ -8,10 +8,8 @@ interface DashboardViewProps {
   tab: DashboardTab;
   notice: string;
   error: string;
-  pending: boolean;
   children: ReactNode;
   onTabChange: (tab: DashboardTab) => void;
-  onCopyUrl: () => void;
 }
 
 /**
@@ -21,24 +19,28 @@ interface DashboardViewProps {
  * @returns The dashboard shell element.
  */
 export function DashboardView(props: DashboardViewProps) {
+  const embedded =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("embedded") === "true";
+
   const {
     workspace,
     endpointCount,
     tab,
     notice,
     error,
-    pending,
     children,
     onTabChange,
-    onCopyUrl,
   } = props;
 
   return (
-    <div className="screen">
-      <div className="ambient">
-        <i />
-        Moksy · Local development environment
-      </div>
+    <div className={`screen${embedded ? " embedded" : ""}`}>
+      {!embedded && (
+        <div className="ambient">
+          <i />
+          Moksy · Local development environment
+        </div>
+      )}
       <section className="window">
         <header className="windowTop">
           <div className="brand">
@@ -55,14 +57,6 @@ export function DashboardView(props: DashboardViewProps) {
               <i />
               Mock online
             </span>
-            <button
-              className="url"
-              onClick={onCopyUrl}
-              disabled={pending}
-              aria-label="Copy mock URL"
-            >
-              {workspace.baseUrl.replace(/^https?:\/\//, "")} ⧉
-            </button>
           </div>
         </header>
         <nav className="tabs" aria-label="Dashboard sections">

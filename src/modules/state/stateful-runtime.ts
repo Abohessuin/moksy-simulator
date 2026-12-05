@@ -16,6 +16,9 @@ export type { StatefulOperation, StatefulRuntime } from './types/index.js';
 
 type FilterHandler = (records: Array<Record<string, unknown>>, value: unknown, field: string) => Array<Record<string, unknown>>;
 
+const DEFAULT_INITIAL_COLLECTION_SIZE = 3;
+const MAX_INITIAL_COLLECTION_SIZE = 100;
+
 const FILTER_HANDLERS: Partial<Record<RequestBehavior['kind'], FilterHandler>> = {
   filter: (records, value, field) => records.filter(
     (record) => String(getNestedValue(record, field)) === String(value)
@@ -397,11 +400,23 @@ function generateInitialRecords(
   endpoint: NormalizedEndpoint, recordSchema: Record<string, any> | undefined, prng: StatefulRuntime['prng']
 ): Array<Record<string, unknown>> {
   const shape = findListShape(endpoint);
-  const generated = generateValue(endpoint.successResponseSchema, prng) as Record<string, unknown>;
-  const records = Array.isArray(generated?.[shape.property]) ? generated[shape.property] as Array<Record<string, unknown>> : [];
-  return records.map((record) => recordSchema
-    ? mergeRecord(generateValue(recordSchema, prng) as Record<string, unknown>, record)
-    : clone(record));
+  const pageSizeField = endpoint.requestFields.find(
+    (field) => field.location === 'query' && field.behavior?.kind === 'pageSize'
+  );
+  const declaredSize = Number(
+    pageSizeField?.constraints.max ??
+    pageSizeField?.defaultValue ??
+    DEFAULT_INITIAL_COLLECTION_SIZE
+  );
+  const initialSize = Math.min(
+    MAX_INITIAL_COLLECTION_SIZE,
+    Math.max(1, Number.isFinite(declaredSize) ? Math.floor(declaredSize) : DEFAULT_INITIAL_COLLECTION_SIZE)
+  );
+  const itemSchema = recordSchema ?? shape.itemSchema;
+
+  return Array.from({ length: initialSize }, () =>
+    generateValue(itemSchema, prng) as Record<string, unknown>
+  );
 }
 
 /**

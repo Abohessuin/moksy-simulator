@@ -57,17 +57,6 @@ export function DashboardContainer() {
     });
   }
 
-  /** Copies the configuration-derived API URL, including clipboard permission errors. */
-  function copyUrl() {
-    if (!data) return;
-    const url = data.workspace.baseUrl;
-    void action.run(async () => {
-      if (!navigator.clipboard) throw new Error('Clipboard is unavailable in this browser.');
-      await navigator.clipboard.writeText(url);
-      notify('Mock URL copied');
-    });
-  }
-
   if (!data && loadError) return <DashboardError message={loadError} onRetry={retry} />;
   if (!data) return <DashboardLoading />;
 
@@ -78,9 +67,7 @@ export function DashboardContainer() {
       tab={tab}
       notice={notice}
       error={action.error}
-      pending={action.pending}
       onTabChange={setTab}
-      onCopyUrl={copyUrl}
     >
       <div hidden={tab !== 'setup'}>
         <SetupView

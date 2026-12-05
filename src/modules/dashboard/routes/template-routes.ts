@@ -17,21 +17,21 @@ const DOCX_CONTENT_TYPE =
 function agreementTemplatePath(): string | undefined {
   const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    path.resolve(moduleDirectory, "../templates", AGREEMENT_TEMPLATE_FILENAME),
+    path.resolve(moduleDirectory, "../../../", AGREEMENT_TEMPLATE_FILENAME),
     path.resolve(
       moduleDirectory,
-      "../../../../templates",
+      "../src",
       AGREEMENT_TEMPLATE_FILENAME,
     ),
-    path.resolve(process.cwd(), "templates", AGREEMENT_TEMPLATE_FILENAME),
+    path.resolve(process.cwd(), "src", AGREEMENT_TEMPLATE_FILENAME),
     path.resolve(
       process.cwd(),
-      "node_modules/moksy/templates",
+      "node_modules/moksy/src",
       AGREEMENT_TEMPLATE_FILENAME,
     ),
     path.resolve(
       path.dirname(process.argv[1] ?? ""),
-      "../templates",
+      "../src",
       AGREEMENT_TEMPLATE_FILENAME,
     ),
   ];

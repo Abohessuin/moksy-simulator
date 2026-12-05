@@ -39,17 +39,18 @@ export const devtoolsStyles = {
   },
   closeButton: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 17,
+    right: 17,
     zIndex: 2,
-    width: 34,
-    height: 34,
-    borderRadius: 9,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     border: '1px solid #d8e1e5',
     background: '#fff',
     color: '#34495a',
     cursor: 'pointer',
-    fontSize: 20
+    boxShadow: '0 6px 18px rgba(22, 48, 56, .14)',
+    font: '700 20px/1 ui-sans-serif, system-ui, sans-serif'
   },
   frame: { width: '100%', height: '100%', border: 0, display: 'block' }
 } satisfies Record<string, CSSProperties>;

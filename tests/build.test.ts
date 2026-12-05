@@ -20,7 +20,7 @@ describe("Rsbuild Output & Library Verification", () => {
   );
   const downloadableTemplatePath = path.resolve(
     rootDir,
-    "templates/API_Agreement_Template.docx",
+    "src/API_Agreement_Template.docx",
   );
 
   it("should include the downloadable API agreement template", () => {
