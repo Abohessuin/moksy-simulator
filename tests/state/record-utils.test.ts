@@ -6,19 +6,19 @@ describe('mergeRecord', () => {
     const original = {
       id: 10,
       profile: { name: 'Before', preferences: { theme: 'dark' } },
-      tags: ['one', 'two']
+      tags: ['one', 'two'],
     };
 
     const merged = mergeRecord(
       original,
       { id: 99, profile: { name: 'After' }, tags: ['replacement'] },
-      new Set(['id'])
+      new Set(['id']),
     );
 
     expect(merged).toEqual({
       id: 10,
       profile: { name: 'After', preferences: { theme: 'dark' } },
-      tags: ['replacement']
+      tags: ['replacement'],
     });
     expect(original.profile.name).toBe('Before');
   });

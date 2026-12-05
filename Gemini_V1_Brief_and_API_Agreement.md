@@ -96,26 +96,26 @@ Copy this section once per endpoint. This template documents the agreement; runt
 
 ### 1. Request fields
 
-| Field | Location | Type | Required | Rules / Default |
-|---|---|---|---|---|
+| Field   | Location                       | Type   | Required   | Rules / Default                                  |
+| ------- | ------------------------------ | ------ | ---------- | ------------------------------------------------ |
 | [field] | [Path / Query / Header / Body] | [type] | [Yes / No] | [constraints, allowed values, nullable, default] |
 
 Write "None" if there are no request fields.
 
 ### 2. Success response fields
 
-| Field | Type | Required | Rules |
-|---|---|---|---|
+| Field   | Type   | Required   | Rules                                   |
+| ------- | ------ | ---------- | --------------------------------------- |
 | [field] | [type] | [Yes / No] | [constraints, allowed values, nullable] |
 
 Define object/array parents as well as their children. Use data[].id for a field within each array item. Write "No body" for 204. Required response fields are always present; optional fields may be omitted. Nullable means the value may be null, and is separate from optional.
 
 ### 3. Error responses
 
-| Status | When | Body structure |
-|---|---|---|
-| [400] | [invalid request] | [message: required string] |
-| [500] | [selected server failure] | [message: required string] |
+| Status | When                      | Body structure             |
+| ------ | ------------------------- | -------------------------- |
+| [400]  | [invalid request]         | [message: required string] |
+| [500]  | [selected server failure] | [message: required string] |
 
 For nested or constrained error bodies add a field table using the same response columns. Do not assume every error uses the same body.
 
@@ -132,30 +132,30 @@ For nested or constrained error bodies add a field table using the same response
 
 ### 1. Request fields
 
-| Field | Location | Type | Required | Rules / Default |
-|---|---|---|---|---|
-| search | Query | String | No | Maximum 100 characters; no default |
-| category | Query | String | No | Allowed: books, electronics, clothes; no default |
-| page | Query | Integer | No | Minimum 1; default 1 |
-| pageSize | Query | Integer | No | Between 1 and 50; default 10 |
+| Field    | Location | Type    | Required | Rules / Default                                  |
+| -------- | -------- | ------- | -------- | ------------------------------------------------ |
+| search   | Query    | String  | No       | Maximum 100 characters; no default               |
+| category | Query    | String  | No       | Allowed: books, electronics, clothes; no default |
+| page     | Query    | Integer | No       | Minimum 1; default 1                             |
+| pageSize | Query    | Integer | No       | Between 1 and 50; default 10                     |
 
 ### 2. Success response fields
 
-| Field | Type | Required | Rules |
-|---|---|---|---|
-| data | Array of objects | Yes | Between 0 and 10 generated items |
-| data[].id | Integer | Yes | Between 1 and 1,000,000; uniqueness not simulated |
-| data[].name | String | Yes | Between 1 and 100 characters |
-| data[].price | Number | Yes | Between 0 and 10,000 |
-| data[].category | String | Yes | Allowed: books, electronics, clothes |
-| data[].inStock | Boolean | Yes | true or false |
+| Field           | Type             | Required | Rules                                             |
+| --------------- | ---------------- | -------- | ------------------------------------------------- |
+| data            | Array of objects | Yes      | Between 0 and 10 generated items                  |
+| data[].id       | Integer          | Yes      | Between 1 and 1,000,000; uniqueness not simulated |
+| data[].name     | String           | Yes      | Between 1 and 100 characters                      |
+| data[].price    | Number           | Yes      | Between 0 and 10,000                              |
+| data[].category | String           | Yes      | Allowed: books, electronics, clothes              |
+| data[].inStock  | Boolean          | Yes      | true or false                                     |
 
 ### 3. Error responses
 
-| Status | When | Body structure |
-|---|---|---|
-| 400 | Request fails validation | Object with required message string describing validation failure |
-| 500 | Selected through static settings for a valid request | Object with required message string, 1–100 characters, generated dummy text |
+| Status | When                                                 | Body structure                                                              |
+| ------ | ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| 400    | Request fails validation                             | Object with required message string describing validation failure           |
+| 500    | Selected through static settings for a valid request | Object with required message string, 1–100 characters, generated dummy text |
 
 **General rules:** No fields allow null. Unknown query fields are rejected. No request body is accepted. JSON responses.  
 **Open decisions:** None for this illustrative endpoint.  

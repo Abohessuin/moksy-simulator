@@ -4,12 +4,11 @@ import { ParsedRequestField } from '../../agreement/types.js';
 import { ValidationErrorItem } from '../types.js';
 
 export type CoercionOutcome<T> =
-  | { success: true; value: T }
-  | { success: false; error: ValidationErrorItem };
+  { success: true; value: T } | { success: false; error: ValidationErrorItem };
 
 const STRICT_BOOLEAN_MAP: Record<string, boolean> = {
   true: true,
-  false: false
+  false: false,
 };
 
 /**
@@ -27,8 +26,8 @@ export const COERCION_STRATEGIES: Record<
         error: {
           location,
           field: fieldName,
-          message: VALIDATION_MESSAGES.COERCION_INTEGER_FAILED(fieldName, rawVal)
-        }
+          message: VALIDATION_MESSAGES.COERCION_INTEGER_FAILED(fieldName, rawVal),
+        },
       };
     }
     return { success: true, value: parseInt(trimmed, 10) };
@@ -43,8 +42,8 @@ export const COERCION_STRATEGIES: Record<
         error: {
           location,
           field: fieldName,
-          message: VALIDATION_MESSAGES.COERCION_NUMBER_FAILED(fieldName, rawVal)
-        }
+          message: VALIDATION_MESSAGES.COERCION_NUMBER_FAILED(fieldName, rawVal),
+        },
       };
     }
     return { success: true, value: num };
@@ -59,14 +58,14 @@ export const COERCION_STRATEGIES: Record<
         error: {
           location,
           field: fieldName,
-          message: VALIDATION_MESSAGES.COERCION_BOOLEAN_FAILED(fieldName, rawVal)
-        }
+          message: VALIDATION_MESSAGES.COERCION_BOOLEAN_FAILED(fieldName, rawVal),
+        },
       };
     }
     return { success: true, value: bool };
   },
 
-  string: (rawVal) => ({ success: true, value: rawVal })
+  string: (rawVal) => ({ success: true, value: rawVal }),
 };
 
 /**
@@ -81,7 +80,7 @@ export function coerceParameter(
   rawVal: string,
   targetType: FieldType,
   fieldName: string,
-  location: FieldLocation
+  location: FieldLocation,
 ): CoercionOutcome<any> {
   const strategy = COERCION_STRATEGIES[targetType as keyof typeof COERCION_STRATEGIES];
   if (!strategy) {
@@ -98,7 +97,7 @@ export function coerceParameter(
  */
 export function coercePathParameters(
   rawParams: Record<string, string>,
-  pathSchema?: any
+  pathSchema?: any,
 ): { coerced: Record<string, any>; errors: ValidationErrorItem[] } {
   const coerced: Record<string, any> = {};
   const errors: ValidationErrorItem[] = [];
@@ -126,7 +125,7 @@ export function coercePathParameters(
  */
 export function checkUnknownQueryParameters(
   rawQuery: Record<string, any>,
-  declaredQueryFields: Set<string>
+  declaredQueryFields: Set<string>,
 ): ValidationErrorItem[] {
   const errors: ValidationErrorItem[] = [];
 
@@ -135,7 +134,7 @@ export function checkUnknownQueryParameters(
       errors.push({
         location: 'query',
         field: queryKey,
-        message: VALIDATION_MESSAGES.UNKNOWN_QUERY_PARAM(queryKey)
+        message: VALIDATION_MESSAGES.UNKNOWN_QUERY_PARAM(queryKey),
       });
     }
   }
@@ -153,13 +152,13 @@ export function checkUnknownQueryParameters(
 export function coerceQueryParameters(
   rawQuery: Record<string, string | string[]>,
   querySchema?: any,
-  declaredFields: ParsedRequestField[] = []
+  declaredFields: ParsedRequestField[] = [],
 ): { coerced: Record<string, any>; errors: ValidationErrorItem[] } {
   const coerced: Record<string, any> = {};
   const errors: ValidationErrorItem[] = [];
 
   const declaredQueryFields = new Set(
-    declaredFields.filter((f) => f.location === 'query').map((f) => f.field)
+    declaredFields.filter((f) => f.location === 'query').map((f) => f.field),
   );
 
   // 1. Unknown query parameter rejection

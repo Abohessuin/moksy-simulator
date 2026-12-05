@@ -69,13 +69,13 @@ export function schemaHasType(schema: Record<string, any> | undefined, type: str
  */
 export function findListShape(endpoint: NormalizedEndpoint): ListShape {
   const candidates = Object.entries<Record<string, any>>(
-    endpoint.successResponseSchema?.properties ?? {}
+    endpoint.successResponseSchema?.properties ?? {},
   ).filter(([, schema]) => schemaHasType(schema, 'array') && schemaHasType(schema.items, 'object'));
 
   if (candidates.length !== 1) {
     throw new MoksyAgreementError(STATE_MESSAGES.LIST_SHAPE_INVALID(candidates.length), {
       endpoint: `${endpoint.method} ${endpoint.path}`,
-      section: 'Success response fields'
+      section: 'Success response fields',
     });
   }
 
@@ -165,7 +165,9 @@ export function hasSchemaField(schema: Record<string, any>, fieldPath: string): 
  * const canonical = canonicalRecordSchema(endpoints);
  * // Returns the detail endpoint's schema (having 5 properties instead of 2).
  */
-export function canonicalRecordSchema(endpoints: NormalizedEndpoint[]): Record<string, any> | undefined {
+export function canonicalRecordSchema(
+  endpoints: NormalizedEndpoint[],
+): Record<string, any> | undefined {
   const candidates = endpoints.flatMap((endpoint) => {
     const operation = inferStatefulOperation(endpoint);
     if (operation === 'list') return [findListShape(endpoint).itemSchema];
@@ -174,6 +176,7 @@ export function canonicalRecordSchema(endpoints: NormalizedEndpoint[]): Record<s
       : [];
   });
   return candidates.sort(
-    (left, right) => Object.keys(right.properties ?? {}).length - Object.keys(left.properties ?? {}).length
+    (left, right) =>
+      Object.keys(right.properties ?? {}).length - Object.keys(left.properties ?? {}).length,
   )[0];
 }

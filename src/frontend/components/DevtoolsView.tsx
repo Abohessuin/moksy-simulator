@@ -1,4 +1,4 @@
-import { devtoolsStyles } from "../styles.js";
+import { devtoolsStyles } from '../styles.js';
 
 interface DevtoolsViewProps {
   open: boolean;
@@ -13,12 +13,7 @@ interface DevtoolsViewProps {
  * @param props - Open state, placement, iframe URL, and interaction callbacks.
  * @returns The launcher and optional dashboard dialog.
  */
-export function DevtoolsView({
-  open,
-  dashboardUrl,
-  onOpen,
-  onClose,
-}: DevtoolsViewProps) {
+export function DevtoolsView({ open, dashboardUrl, onOpen, onClose }: DevtoolsViewProps) {
   return (
     <>
       <button
@@ -51,11 +46,7 @@ export function DevtoolsView({
             >
               ×
             </button>
-            <iframe
-              title="Moksy dashboard"
-              src={dashboardUrl}
-              style={devtoolsStyles.frame}
-            />
+            <iframe title="Moksy dashboard" src={dashboardUrl} style={devtoolsStyles.frame} />
           </div>
         </div>
       )}

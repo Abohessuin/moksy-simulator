@@ -48,6 +48,6 @@ export async function startServer(options: ServerOptions): Promise<ServerInstanc
     listen: async () => address,
     close: async () => {
       await app.close();
-    }
+    },
   };
 }

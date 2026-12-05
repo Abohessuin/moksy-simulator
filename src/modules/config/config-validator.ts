@@ -19,7 +19,10 @@ const VALID_HTTP_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
  * validateRootObject(null);
  * // Throws: MoksyConfigError: Configuration must be a JSON object
  */
-export function validateRootObject(raw: unknown, sourceFile?: string): asserts raw is Record<string, unknown> {
+export function validateRootObject(
+  raw: unknown,
+  sourceFile?: string,
+): asserts raw is Record<string, unknown> {
   const isObject = typeof raw === 'object' && raw !== null && !Array.isArray(raw);
   if (!isObject) {
     throw new MoksyConfigError(CONFIG_MESSAGES.NOT_AN_OBJECT, sourceFile);
@@ -223,7 +226,7 @@ export function validateAgreementPath(pathVal: unknown, sourceFile?: string): st
 export function validateResponseEntry(
   key: string,
   status: unknown,
-  sourceFile?: string
+  sourceFile?: string,
 ): [string, number] {
   const parts = key.trim().split(/\s+/);
   if (parts.length !== 2) {
@@ -236,7 +239,7 @@ export function validateResponseEntry(
   if (!VALID_HTTP_METHODS.has(upperMethod)) {
     throw new MoksyConfigError(
       CONFIG_MESSAGES.RESPONSE_METHOD_UNSUPPORTED(method, [...VALID_HTTP_METHODS].join(', ')),
-      sourceFile
+      sourceFile,
     );
   }
 
@@ -269,7 +272,7 @@ export function validateResponseEntry(
  */
 export function validateResponses(
   responsesVal: unknown,
-  sourceFile?: string
+  sourceFile?: string,
 ): Record<string, number> {
   if (responsesVal === undefined) return {};
 
@@ -298,7 +301,7 @@ export const CONFIG_VALIDATOR_STRATEGY = {
   allowedOrigins: validateAllowedOrigins,
   seed: validateSeed,
   agreementPath: validateAgreementPath,
-  responses: validateResponses
+  responses: validateResponses,
 } as const;
 
 /**
@@ -337,6 +340,6 @@ export function validateConfig(raw: RawSimulatorConfig, sourceFile?: string): Si
     allowedOrigins: CONFIG_VALIDATOR_STRATEGY.allowedOrigins(raw.allowedOrigins, sourceFile),
     seed: CONFIG_VALIDATOR_STRATEGY.seed(raw.seed, sourceFile),
     agreementPath: CONFIG_VALIDATOR_STRATEGY.agreementPath(raw.agreementPath, sourceFile),
-    responses: CONFIG_VALIDATOR_STRATEGY.responses(raw.responses, sourceFile)
+    responses: CONFIG_VALIDATOR_STRATEGY.responses(raw.responses, sourceFile),
   };
 }

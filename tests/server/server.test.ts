@@ -18,8 +18,8 @@ describe('Fastify HTTP Server Integration', () => {
     agreementPath: sampleDocxPath,
     responses: {
       'GET /products': 200,
-      'POST /products': 201
-    }
+      'POST /products': 201,
+    },
   };
 
   beforeAll(async () => {
@@ -35,7 +35,7 @@ describe('Fastify HTTP Server Integration', () => {
   it('handles GET /products returning real HTTP 200 and generated dummy data', async () => {
     const res = await app.inject({
       method: 'GET',
-      url: '/products?pageSize=5&category=books'
+      url: '/products?pageSize=5&category=books',
     });
 
     expect(res.statusCode).toBe(200);
@@ -51,15 +51,15 @@ describe('Fastify HTTP Server Integration', () => {
       method: 'POST',
       url: '/products',
       headers: {
-        'content-type': 'application/json'
+        'content-type': 'application/json',
       },
       payload: {
         name: 'Smart Watch',
         price: 199.99,
         category: 'electronics',
         inStock: true,
-        tags: ['gadget', 'wearable']
-      }
+        tags: ['gadget', 'wearable'],
+      },
     });
 
     expect(res.statusCode).toBe(201);
@@ -76,8 +76,8 @@ describe('Fastify HTTP Server Integration', () => {
     const forced500Config: SimulatorConfig = {
       ...baseConfig,
       responses: {
-        'POST /products': 500
-      }
+        'POST /products': 500,
+      },
     };
     const appWith500 = createApp({ config: forced500Config, agreement });
     await appWith500.ready();
@@ -87,12 +87,12 @@ describe('Fastify HTTP Server Integration', () => {
       method: 'POST',
       url: '/products',
       headers: {
-        'content-type': 'application/json'
+        'content-type': 'application/json',
       },
       payload: {
         name: 'Item',
-        price: 'invalid-price-string'
-      }
+        price: 'invalid-price-string',
+      },
     });
 
     // Must return 400 Bad Request because validation precedes forced response!
@@ -108,15 +108,15 @@ describe('Fastify HTTP Server Integration', () => {
     const forced500Config: SimulatorConfig = {
       ...baseConfig,
       responses: {
-        'GET /products': 500
-      }
+        'GET /products': 500,
+      },
     };
     const appWith500 = createApp({ config: forced500Config, agreement });
     await appWith500.ready();
 
     const res = await appWith500.inject({
       method: 'GET',
-      url: '/products'
+      url: '/products',
     });
 
     expect(res.statusCode).toBe(500);
@@ -131,12 +131,12 @@ describe('Fastify HTTP Server Integration', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Temporary', price: 1, category: 'books' }
+      payload: { name: 'Temporary', price: 1, category: 'books' },
     });
     const id = JSON.parse(created.payload).id;
     const res = await app.inject({
       method: 'DELETE',
-      url: `/products/${id}`
+      url: `/products/${id}`,
     });
 
     expect(res.statusCode).toBe(204);
@@ -146,7 +146,7 @@ describe('Fastify HTTP Server Integration', () => {
   it('returns HTTP 404 on unknown route with structured JSON error', async () => {
     const res = await app.inject({
       method: 'GET',
-      url: '/non-existent-endpoint'
+      url: '/non-existent-endpoint',
     });
 
     expect(res.statusCode).toBe(404);
@@ -160,9 +160,9 @@ describe('Fastify HTTP Server Integration', () => {
       method: 'POST',
       url: '/products',
       headers: {
-        'content-type': 'application/json'
+        'content-type': 'application/json',
       },
-      payload: '{ broken json: true'
+      payload: '{ broken json: true',
     });
 
     expect(res.statusCode).toBe(400);
@@ -177,8 +177,8 @@ describe('Fastify HTTP Server Integration', () => {
       headers: {
         origin: 'http://localhost:3000',
         'access-control-request-method': 'POST',
-        'access-control-request-headers': 'content-type,authorization'
-      }
+        'access-control-request-headers': 'content-type,authorization',
+      },
     });
 
     expect(res.statusCode).toBe(204);

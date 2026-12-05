@@ -32,5 +32,5 @@ export const STATE_MESSAGES = {
   /**
    * Fallback error message returned when a requested record is not found in a collection.
    */
-  RECORD_NOT_FOUND: 'Record not found'
+  RECORD_NOT_FOUND: 'Record not found',
 } as const;

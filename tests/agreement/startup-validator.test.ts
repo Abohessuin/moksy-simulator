@@ -15,16 +15,13 @@ describe('startup-validator', () => {
     successBodyContentType: 'json',
     requestFields: [],
     errorResponses: {
-      400: { trigger: 'validation' }
-    }
+      400: { trigger: 'validation' },
+    },
   };
 
   it('rejects duplicate operations', () => {
     const agreement: NormalizedAgreement = {
-      endpoints: [
-        { ...baseEndpoint },
-        { ...baseEndpoint }
-      ]
+      endpoints: [{ ...baseEndpoint }, { ...baseEndpoint }],
     };
     expect(() => validateStartup(agreement)).toThrow(MoksyAgreementError);
   });
@@ -36,9 +33,9 @@ describe('startup-validator', () => {
           ...baseEndpoint,
           path: '/users/{id}',
           pathParamNames: ['id'],
-          requestFields: []
-        }
-      ]
+          requestFields: [],
+        },
+      ],
     };
     expect(() => validateStartup(agreement)).toThrow(MoksyAgreementError);
   });
@@ -51,10 +48,17 @@ describe('startup-validator', () => {
           path: '/users/{id}',
           pathParamNames: ['id'],
           requestFields: [
-            { field: 'id', location: 'path', type: 'integer', required: false, nullable: false, constraints: {} }
-          ]
-        }
-      ]
+            {
+              field: 'id',
+              location: 'path',
+              type: 'integer',
+              required: false,
+              nullable: false,
+              constraints: {},
+            },
+          ],
+        },
+      ],
     };
     expect(() => validateStartup(agreement)).toThrow(MoksyAgreementError);
   });
@@ -66,9 +70,9 @@ describe('startup-validator', () => {
           ...baseEndpoint,
           successStatus: 204,
           successBodyContentType: 'json',
-          successResponseSchema: { type: 'object' }
-        }
-      ]
+          successResponseSchema: { type: 'object' },
+        },
+      ],
     };
     expect(() => validateStartup(agreement)).toThrow(MoksyAgreementError);
   });
@@ -79,25 +83,23 @@ describe('startup-validator', () => {
         {
           ...baseEndpoint,
           errorResponses: {
-            500: { trigger: 'selected' }
-          }
-        }
-      ]
+            500: { trigger: 'selected' },
+          },
+        },
+      ],
     };
     expect(() => validateStartup(agreement)).toThrow(MoksyAgreementError);
   });
 
   it('rejects static config selecting status not defined in agreement', () => {
     const agreement: NormalizedAgreement = {
-      endpoints: [
-        { ...baseEndpoint }
-      ]
+      endpoints: [{ ...baseEndpoint }],
     };
     const config: any = {
       agreementPath: 'test.docx',
       responses: {
-        'GET /users': 503
-      }
+        'GET /users': 503,
+      },
     };
     expect(() => validateStartup(agreement, config)).toThrow(MoksyConfigError);
   });

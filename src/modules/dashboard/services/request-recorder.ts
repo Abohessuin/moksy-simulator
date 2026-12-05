@@ -6,8 +6,10 @@ const REDACTED = '[REDACTED]';
 const SENSITIVE = /authorization|cookie|token|secret|password|api[-_]?key/i;
 const MAX_CAPTURED_REQUESTS = 200;
 
-type RequestRecorder = Pick<DashboardController,
-  'capture' | 'startRecording' | 'stopRecording' | 'recordingStatus'>;
+type RequestRecorder = Pick<
+  DashboardController,
+  'capture' | 'startRecording' | 'stopRecording' | 'recordingStatus'
+>;
 
 /**
  * Copies nested request and response data while replacing sensitive field values.
@@ -20,8 +22,12 @@ function sanitize(value: unknown, key = ''): unknown {
   if (SENSITIVE.test(key)) return REDACTED;
   if (Array.isArray(value)) return value.map((item) => sanitize(item));
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value)
-      .map(([childKey, childValue]) => [childKey, sanitize(childValue, childKey)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([childKey, childValue]) => [
+        childKey,
+        sanitize(childValue, childKey),
+      ]),
+    );
   }
   return value;
 }
@@ -33,7 +39,7 @@ function sanitize(value: unknown, key = ''): unknown {
  * @returns Request recording operations backed by an isolated in-memory session.
  */
 export function createRequestRecorder(
-  endpointKey: (endpoint: NormalizedEndpoint) => string
+  endpointKey: (endpoint: NormalizedEndpoint) => string,
 ): RequestRecorder {
   let recording = false;
   let events: CapturedRequest[] = [];
@@ -58,7 +64,7 @@ export function createRequestRecorder(
         body: sanitize(input.request.body),
         status: input.status,
         responseBody: sanitize(input.responseBody),
-        capturedAt: new Date().toISOString()
+        capturedAt: new Date().toISOString(),
       };
       events = [...events.slice(-(MAX_CAPTURED_REQUESTS - 1)), captured];
     },
@@ -83,6 +89,6 @@ export function createRequestRecorder(
      */
     recordingStatus() {
       return { active: recording, events: structuredClone(events) };
-    }
+    },
   };
 }

@@ -10,7 +10,10 @@ import type { DashboardController } from '../types/index.js';
  * @param app - The Fastify server on which workspace routes are registered.
  * @param controller - The dashboard controller used by the route handlers.
  */
-export function registerWorkspaceRoutes(app: FastifyInstance, controller: DashboardController): void {
+export function registerWorkspaceRoutes(
+  app: FastifyInstance,
+  controller: DashboardController,
+): void {
   app.get(`${DASHBOARD_API_PREFIX}/workspace`, async () => {
     const { config, agreement, runtime } = controller.context;
     return {
@@ -20,7 +23,7 @@ export function registerWorkspaceRoutes(app: FastifyInstance, controller: Dashbo
       port: config.port,
       seed: config.seed === undefined ? 'Random' : `${config.seed} · Deterministic`,
       endpointCount: agreement.endpoints.length,
-      collectionCount: runtime.collections.size
+      collectionCount: runtime.collections.size,
     };
   });
 

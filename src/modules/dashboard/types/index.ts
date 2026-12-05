@@ -92,7 +92,12 @@ export interface DashboardController {
    * @param input - Scenario metadata and selected recorded-event identifiers.
    * @returns The persisted scenario.
    */
-  saveScenario(input: { id?: string; name: string; description?: string; eventIds: string[] }): DashboardScenario;
+  saveScenario(input: {
+    id?: string;
+    name: string;
+    description?: string;
+    eventIds: string[];
+  }): DashboardScenario;
   /** @param id - The identifier of the persisted scenario to remove. */
   deleteScenario(id: string): void;
   /** Resets shared collections/PRNG and overrides while preserving recordings/scenarios. */

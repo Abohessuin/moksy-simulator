@@ -65,7 +65,7 @@ You can also download the agreement template directly from the dashboard.
 Add the optional development-only launcher to your React application:
 
 ```javascript
-import { MoksyDevtools } from "moksy/react";
+import { MoksyDevtools } from 'moksy/react';
 
 export function App() {
   return (

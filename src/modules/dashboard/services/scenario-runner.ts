@@ -43,7 +43,7 @@ export async function runScenario(app: FastifyInstance, scenario: DashboardScena
       method: step.method as InjectOptions['method'],
       url: step.url,
       headers: { ...step.headers, 'x-moksy-runner': '1' },
-      payload: replayPayload(step.body)
+      payload: replayPayload(step.body),
     });
     steps.push({
       id: step.id,
@@ -52,7 +52,7 @@ export async function runScenario(app: FastifyInstance, scenario: DashboardScena
       expectedStatus: step.expectedStatus,
       actualStatus: response.statusCode,
       passed: response.statusCode === step.expectedStatus,
-      responseBody: readResponseBody(response.payload)
+      responseBody: readResponseBody(response.payload),
     });
   }
 

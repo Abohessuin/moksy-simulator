@@ -1,32 +1,61 @@
 import { MoksyAgreementError } from '../../common/errors.js';
 import { STATE_MESSAGES } from './messages.js';
-import type { NormalizedAgreement, NormalizedEndpoint, ParsedRequestField, RequestBehavior } from '../agreement/types.js';
+import type {
+  NormalizedAgreement,
+  NormalizedEndpoint,
+  ParsedRequestField,
+  RequestBehavior,
+} from '../agreement/types.js';
 import type { SimulatorConfig } from '../config/types.js';
-import { generateResponseForStatus, verifyGeneratedPayload, type GeneratedResponse } from '../engine/generation/response-generator.js';
+import {
+  generateResponseForStatus,
+  verifyGeneratedPayload,
+  type GeneratedResponse,
+} from '../engine/generation/response-generator.js';
 import { createPrng } from '../engine/generation/prng.js';
 import { generateValue } from '../engine/generation/value-generators.js';
 import { inferStatefulOperation } from './utils/operation-resolver.js';
-import { clone, ensureUniqueIdentifiers, findRecordIndex, generateUniqueIdentifier, getNestedValue, identifierEquals, mergeRecord } from './utils/record-utils.js';
+import {
+  clone,
+  ensureUniqueIdentifiers,
+  findRecordIndex,
+  generateUniqueIdentifier,
+  getNestedValue,
+  identifierEquals,
+  mergeRecord,
+} from './utils/record-utils.js';
 import { canonicalRecordSchema, findListShape, schemaHasType } from './utils/schema-utils.js';
-import type { CollectionDefinition, StatefulOperationHandler, StatefulRequestContext, StatefulRuntime } from './types/index.js';
+import type {
+  CollectionDefinition,
+  StatefulOperationHandler,
+  StatefulRequestContext,
+  StatefulRuntime,
+} from './types/index.js';
 
 export { inferStatefulOperation } from './utils/operation-resolver.js';
 export { findListShape } from './utils/schema-utils.js';
 export type { StatefulOperation, StatefulRuntime } from './types/index.js';
 
-type FilterHandler = (records: Array<Record<string, unknown>>, value: unknown, field: string) => Array<Record<string, unknown>>;
+type FilterHandler = (
+  records: Array<Record<string, unknown>>,
+  value: unknown,
+  field: string,
+) => Array<Record<string, unknown>>;
 
 const DEFAULT_INITIAL_COLLECTION_SIZE = 3;
 const MAX_INITIAL_COLLECTION_SIZE = 100;
 
 const FILTER_HANDLERS: Partial<Record<RequestBehavior['kind'], FilterHandler>> = {
-  filter: (records, value, field) => records.filter(
-    (record) => String(getNestedValue(record, field)) === String(value)
-  ),
+  filter: (records, value, field) =>
+    records.filter((record) => String(getNestedValue(record, field)) === String(value)),
   search: (records, value, field) => {
     const needle = String(value).toLowerCase();
-    return records.filter((record) => String(getNestedValue(record, field) ?? '').toLowerCase().includes(needle));
-  }
+    return records.filter((record) =>
+      String(getNestedValue(record, field) ?? '')
+        .toLowerCase()
+        .includes(needle),
+    );
+  },
 };
 
 /**
@@ -55,10 +84,16 @@ function projectToSchema(value: unknown, schema: Record<string, any>): unknown {
   if (schemaHasType(schema, 'array') && Array.isArray(value)) {
     return value.map((item) => projectToSchema(item, schema.items ?? {}));
   }
-  if (!schemaHasType(schema, 'object') || typeof value !== 'object' || Array.isArray(value)) return clone(value);
-  return Object.fromEntries(Object.entries<Record<string, any>>(schema.properties ?? {})
-    .filter(([key]) => key in (value as Record<string, unknown>))
-    .map(([key, propertySchema]) => [key, projectToSchema((value as Record<string, unknown>)[key], propertySchema)]));
+  if (!schemaHasType(schema, 'object') || typeof value !== 'object' || Array.isArray(value))
+    return clone(value);
+  return Object.fromEntries(
+    Object.entries<Record<string, any>>(schema.properties ?? {})
+      .filter(([key]) => key in (value as Record<string, unknown>))
+      .map(([key, propertySchema]) => [
+        key,
+        projectToSchema((value as Record<string, unknown>)[key], propertySchema),
+      ]),
+  );
 }
 
 /**
@@ -85,7 +120,9 @@ function projectToSchema(value: unknown, schema: Record<string, any>): unknown {
  * // Returns: [{ id: 1, category: 'books', title: 'JavaScript Guide' }]
  */
 function applyRecordBehaviors(
-  records: Array<Record<string, unknown>>, query: Record<string, unknown>, fields: ParsedRequestField[]
+  records: Array<Record<string, unknown>>,
+  query: Record<string, unknown>,
+  fields: ParsedRequestField[],
 ): Array<Record<string, unknown>> {
   return fields.reduce((result, field) => {
     const behavior = field.behavior;
@@ -116,9 +153,12 @@ function applyRecordBehaviors(
  * // Returns: [{ id: 3 }, { id: 4 }]
  */
 function applyPagination(
-  records: Array<Record<string, unknown>>, query: Record<string, unknown>, fields: ParsedRequestField[]
+  records: Array<Record<string, unknown>>,
+  query: Record<string, unknown>,
+  fields: ParsedRequestField[],
 ): Array<Record<string, unknown>> {
-  const behaviorField = (kind: RequestBehavior['kind']) => fields.find((field) => field.behavior?.kind === kind)?.field;
+  const behaviorField = (kind: RequestBehavior['kind']) =>
+    fields.find((field) => field.behavior?.kind === kind)?.field;
   const pageField = behaviorField('page');
   const sizeField = behaviorField('pageSize');
   if (!pageField && !sizeField) return records;
@@ -152,7 +192,9 @@ function applyPagination(
  * // Returns: [{ id: 1, tag: 'urgent' }]
  */
 function applyBehavior(
-  records: Array<Record<string, unknown>>, query: Record<string, unknown>, fields: ParsedRequestField[]
+  records: Array<Record<string, unknown>>,
+  query: Record<string, unknown>,
+  fields: ParsedRequestField[],
 ): Array<Record<string, unknown>> {
   return applyPagination(applyRecordBehaviors(records, query, fields), query, fields);
 }
@@ -177,8 +219,13 @@ function applyBehavior(
  * successRecordResponse(endpoint, { id: 1, name: 'Widget', secret: 'hide' });
  * // Returns: { status: 200, body: { id: 1, name: 'Widget' } }
  */
-function successRecordResponse(endpoint: NormalizedEndpoint, record: Record<string, unknown>): GeneratedResponse {
-  const body = endpoint.successResponseSchema ? projectToSchema(record, endpoint.successResponseSchema) : clone(record);
+function successRecordResponse(
+  endpoint: NormalizedEndpoint,
+  record: Record<string, unknown>,
+): GeneratedResponse {
+  const body = endpoint.successResponseSchema
+    ? projectToSchema(record, endpoint.successResponseSchema)
+    : clone(record);
   if (endpoint.successResponseSchema) verifyGeneratedPayload(body, endpoint.successResponseSchema);
   return { status: endpoint.successStatus, body };
 }
@@ -214,7 +261,9 @@ function notFoundResponse({ endpoint, runtime }: StatefulRequestContext): Genera
  */
 function requestBody({ request }: StatefulRequestContext): Record<string, unknown> {
   const { body } = request;
-  return body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {};
+  return body && typeof body === 'object' && !Array.isArray(body)
+    ? (body as Record<string, unknown>)
+    : {};
 }
 
 /**
@@ -232,7 +281,10 @@ function requestBody({ request }: StatefulRequestContext): Record<string, unknow
  * itemRecordContext(context);
  * // Returns: { index: 0, record: { id: 42, name: 'Widget' } }
  */
-function itemRecordContext(context: StatefulRequestContext): { index: number; record?: Record<string, unknown> } {
+function itemRecordContext(context: StatefulRequestContext): {
+  index: number;
+  record?: Record<string, unknown>;
+} {
   const id = context.request.params[context.endpoint.pathParamNames[0]];
   const index = findRecordIndex(context.collection, id);
   return { index, record: context.collection.records[index] };
@@ -255,7 +307,10 @@ const list: StatefulOperationHandler = ({ endpoint, request, runtime, collection
   const shape = findListShape(endpoint);
   const fields = endpoint.requestFields.filter(({ location }) => location === 'query');
   const records = applyBehavior(collection.records, request.query, fields);
-  const body = generateValue(endpoint.successResponseSchema, runtime.prng) as Record<string, unknown>;
+  const body = generateValue(endpoint.successResponseSchema, runtime.prng) as Record<
+    string,
+    unknown
+  >;
   body[shape.property] = records.map((record) => projectToSchema(record, shape.itemSchema));
   verifyGeneratedPayload(body, endpoint.successResponseSchema);
   return { status: endpoint.successStatus, body };
@@ -277,9 +332,17 @@ const list: StatefulOperationHandler = ({ endpoint, request, runtime, collection
 const create: StatefulOperationHandler = (context) => {
   const { endpoint, runtime, collection } = context;
   const schema = endpoint.successResponseSchema ?? collection.recordSchema ?? {};
-  const record = mergeRecord(generateValue(schema, runtime.prng) as Record<string, unknown>, requestBody(context), new Set(['id']));
+  const record = mergeRecord(
+    generateValue(schema, runtime.prng) as Record<string, unknown>,
+    requestBody(context),
+    new Set(['id']),
+  );
   const idSchema = schema.properties?.id;
-  if (idSchema && (record.id === undefined || collection.records.some((item) => identifierEquals(item, record.id)))) {
+  if (
+    idSchema &&
+    (record.id === undefined ||
+      collection.records.some((item) => identifierEquals(item, record.id)))
+  ) {
     record.id = generateUniqueIdentifier(idSchema, collection.records, runtime.prng);
   }
   collection.records.push(clone(record));
@@ -321,7 +384,11 @@ const remove: StatefulOperationHandler = (context) => {
   const { index } = itemRecordContext(context);
   if (index < 0) return notFoundResponse(context);
   context.collection.records.splice(index, 1);
-  return generateResponseForStatus(context.endpoint, context.endpoint.successStatus, context.runtime.prng);
+  return generateResponseForStatus(
+    context.endpoint,
+    context.endpoint.successStatus,
+    context.runtime.prng,
+  );
 };
 
 /**
@@ -346,18 +413,25 @@ function update(context: StatefulRequestContext, replace: boolean): GeneratedRes
   const { index, record } = itemRecordContext(context);
   if (!record) return notFoundResponse(context);
   const schema = context.endpoint.successResponseSchema ?? context.collection.recordSchema ?? {};
-  const base = replace ? generateValue(schema, context.runtime.prng) as Record<string, unknown> : record;
+  const base = replace
+    ? (generateValue(schema, context.runtime.prng) as Record<string, unknown>)
+    : record;
   const updated = mergeRecord(base, requestBody(context), new Set(['id']));
   updated.id = record.id;
   context.collection.records[index] = clone(updated);
   return successRecordResponse(context.endpoint, updated);
 }
 
-const HANDLERS: Record<NonNullable<ReturnType<typeof inferStatefulOperation>>, StatefulOperationHandler> = {
-  list, create, read,
+const HANDLERS: Record<
+  NonNullable<ReturnType<typeof inferStatefulOperation>>,
+  StatefulOperationHandler
+> = {
+  list,
+  create,
+  read,
   patch: (context) => update(context, false),
   replace: (context) => update(context, true),
-  delete: remove
+  delete: remove,
 };
 
 /**
@@ -397,25 +471,31 @@ function groupCollections(endpoints: NormalizedEndpoint[]): Map<string, Normaliz
  * // Returns: [{ id: 1, name: '...', price: ... }, { id: 2, ... }]
  */
 function generateInitialRecords(
-  endpoint: NormalizedEndpoint, recordSchema: Record<string, any> | undefined, prng: StatefulRuntime['prng']
+  endpoint: NormalizedEndpoint,
+  recordSchema: Record<string, any> | undefined,
+  prng: StatefulRuntime['prng'],
 ): Array<Record<string, unknown>> {
   const shape = findListShape(endpoint);
   const pageSizeField = endpoint.requestFields.find(
-    (field) => field.location === 'query' && field.behavior?.kind === 'pageSize'
+    (field) => field.location === 'query' && field.behavior?.kind === 'pageSize',
   );
   const declaredSize = Number(
     pageSizeField?.constraints.max ??
-    pageSizeField?.defaultValue ??
-    DEFAULT_INITIAL_COLLECTION_SIZE
+      pageSizeField?.defaultValue ??
+      DEFAULT_INITIAL_COLLECTION_SIZE,
   );
   const initialSize = Math.min(
     MAX_INITIAL_COLLECTION_SIZE,
-    Math.max(1, Number.isFinite(declaredSize) ? Math.floor(declaredSize) : DEFAULT_INITIAL_COLLECTION_SIZE)
+    Math.max(
+      1,
+      Number.isFinite(declaredSize) ? Math.floor(declaredSize) : DEFAULT_INITIAL_COLLECTION_SIZE,
+    ),
   );
   const itemSchema = recordSchema ?? shape.itemSchema;
 
-  return Array.from({ length: initialSize }, () =>
-    generateValue(itemSchema, prng) as Record<string, unknown>
+  return Array.from(
+    { length: initialSize },
+    () => generateValue(itemSchema, prng) as Record<string, unknown>,
   );
 }
 
@@ -433,11 +513,15 @@ function generateInitialRecords(
  * // Returns: { name: 'products', recordSchema: {...}, records: [...] }
  */
 function initializeCollection(
-  name: string, endpoints: NormalizedEndpoint[], runtime: Pick<StatefulRuntime, 'prng'>
+  name: string,
+  endpoints: NormalizedEndpoint[],
+  runtime: Pick<StatefulRuntime, 'prng'>,
 ): CollectionDefinition {
   const recordSchema = canonicalRecordSchema(endpoints);
   const listEndpoint = endpoints.find((endpoint) => inferStatefulOperation(endpoint) === 'list');
-  const records = listEndpoint ? generateInitialRecords(listEndpoint, recordSchema, runtime.prng) : [];
+  const records = listEndpoint
+    ? generateInitialRecords(listEndpoint, recordSchema, runtime.prng)
+    : [];
   if (recordSchema) ensureUniqueIdentifiers(records, recordSchema, runtime.prng);
   return { name, recordSchema, records };
 }
@@ -458,11 +542,17 @@ function initializeCollection(
  * console.log(`Seeded ${products?.records.length} products`);
  */
 export function createStatefulRuntime(
-  agreement: NormalizedAgreement, config: SimulatorConfig, providedPrng?: StatefulRuntime['prng']
+  agreement: NormalizedAgreement,
+  config: SimulatorConfig,
+  providedPrng?: StatefulRuntime['prng'],
 ): StatefulRuntime {
-  const runtime: StatefulRuntime = { prng: providedPrng ?? createPrng(config.seed), collections: new Map() };
+  const runtime: StatefulRuntime = {
+    prng: providedPrng ?? createPrng(config.seed),
+    collections: new Map(),
+  };
   groupCollections(agreement.endpoints).forEach((endpoints, name) =>
-    runtime.collections.set(name, initializeCollection(name, endpoints, runtime)));
+    runtime.collections.set(name, initializeCollection(name, endpoints, runtime)),
+  );
   return runtime;
 }
 
@@ -481,12 +571,16 @@ export function createStatefulRuntime(
  * // Returns: { status: 200, body: { ... } }
  */
 export function executeStatefulRequest(
-  endpoint: NormalizedEndpoint, request: StatefulRequestContext['request'], runtime: StatefulRuntime
+  endpoint: NormalizedEndpoint,
+  request: StatefulRequestContext['request'],
+  runtime: StatefulRuntime,
 ): GeneratedResponse {
   const operation = inferStatefulOperation(endpoint);
   const collection = endpoint.collection ? runtime.collections.get(endpoint.collection) : undefined;
   if (!operation || !collection) {
-    throw new MoksyAgreementError(STATE_MESSAGES.COLLECTION_UNAVAILABLE(endpoint.method, endpoint.path));
+    throw new MoksyAgreementError(
+      STATE_MESSAGES.COLLECTION_UNAVAILABLE(endpoint.method, endpoint.path),
+    );
   }
   return HANDLERS[operation]({ endpoint, request, runtime, collection });
 }

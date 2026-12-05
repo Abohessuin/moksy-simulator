@@ -19,9 +19,7 @@ export interface SchemaBuildContext {
   field?: string;
 }
 
-export type PathToken =
-  | { kind: 'property'; name: string }
-  | { kind: 'item' };
+export type PathToken = { kind: 'property'; name: string } | { kind: 'item' };
 
 /**
  * Tokenizes a dot/bracket notation path string into property and array-item navigation steps.
@@ -84,7 +82,7 @@ export const TYPE_CONSTRAINT_APPLICATORS: Record<
     schema.required = schema.required || [];
     schema.additionalProperties = false;
   },
-  boolean: () => {}
+  boolean: () => {},
 };
 
 /**
@@ -138,7 +136,7 @@ export function convertConstraintsToJsonSchema(row: FieldRowForSchema): Record<s
 export function navigateParentContainers(
   root: Record<string, any>,
   parentTokens: PathToken[],
-  context: SchemaBuildContext
+  context: SchemaBuildContext,
 ): Record<string, any> {
   let current = root;
 
@@ -147,21 +145,25 @@ export function navigateParentContainers(
       if (!current.properties || !current.properties[token.name]) {
         throw new MoksyAgreementError(
           `Parent field "${token.name}" must be declared before its child fields`,
-          context
+          context,
         );
       }
       current = current.properties[token.name];
     } else if (token.kind === 'item') {
-      const isArray = current.type === 'array' || (Array.isArray(current.type) && current.type.includes('array'));
+      const isArray =
+        current.type === 'array' || (Array.isArray(current.type) && current.type.includes('array'));
       if (!isArray) {
-        throw new MoksyAgreementError('Encountered array item indexing on a non-array parent', context);
+        throw new MoksyAgreementError(
+          'Encountered array item indexing on a non-array parent',
+          context,
+        );
       }
       if (!current.items) {
         current.items = {
           type: 'object',
           properties: {},
           required: [],
-          additionalProperties: false
+          additionalProperties: false,
         };
       }
       current = current.items;
@@ -185,11 +187,15 @@ export function attachPropertyLeaf(
   propertyName: string,
   leafSchema: Record<string, any>,
   required: boolean,
-  context: SchemaBuildContext
+  context: SchemaBuildContext,
 ): void {
-  const isObject = parent.type === 'object' || (Array.isArray(parent.type) && parent.type.includes('object'));
+  const isObject =
+    parent.type === 'object' || (Array.isArray(parent.type) && parent.type.includes('object'));
   if (!isObject) {
-    throw new MoksyAgreementError(`Parent field is not an object, cannot add property "${propertyName}"`, context);
+    throw new MoksyAgreementError(
+      `Parent field is not an object, cannot add property "${propertyName}"`,
+      context,
+    );
   }
 
   parent.properties = parent.properties || {};
@@ -215,11 +221,15 @@ export function attachItemLeaf(
   parent: Record<string, any>,
   row: FieldRowForSchema,
   leafSchema: Record<string, any>,
-  context: SchemaBuildContext
+  context: SchemaBuildContext,
 ): void {
-  const isArray = parent.type === 'array' || (Array.isArray(parent.type) && parent.type.includes('array'));
+  const isArray =
+    parent.type === 'array' || (Array.isArray(parent.type) && parent.type.includes('array'));
   if (!isArray) {
-    throw new MoksyAgreementError(`Parent field for "${row.field}" was not declared as an array`, context);
+    throw new MoksyAgreementError(
+      `Parent field for "${row.field}" was not declared as an array`,
+      context,
+    );
   }
 
   if (row.type === 'object') {
@@ -227,7 +237,7 @@ export function attachItemLeaf(
       type: 'object',
       properties: {},
       required: [],
-      additionalProperties: false
+      additionalProperties: false,
     };
   } else {
     parent.items = leafSchema;
@@ -243,7 +253,7 @@ export function attachItemLeaf(
 export function insertFieldIntoSchema(
   root: Record<string, any>,
   row: FieldRowForSchema,
-  context: SchemaBuildContext & { row: number; field: string }
+  context: SchemaBuildContext & { row: number; field: string },
 ): void {
   const tokens = parsePathToTokens(row.field);
   if (tokens.length === 0) return;
@@ -267,7 +277,8 @@ export function insertFieldIntoSchema(
 export function cleanupSchema(schema: Record<string, any>): void {
   if (!schema || typeof schema !== 'object') return;
 
-  const isObject = schema.type === 'object' || (Array.isArray(schema.type) && schema.type.includes('object'));
+  const isObject =
+    schema.type === 'object' || (Array.isArray(schema.type) && schema.type.includes('object'));
   if (isObject) {
     if (Array.isArray(schema.required) && schema.required.length === 0) {
       delete schema.required;
@@ -279,7 +290,8 @@ export function cleanupSchema(schema: Record<string, any>): void {
     }
   }
 
-  const isArray = schema.type === 'array' || (Array.isArray(schema.type) && schema.type.includes('array'));
+  const isArray =
+    schema.type === 'array' || (Array.isArray(schema.type) && schema.type.includes('array'));
   if (isArray && schema.items) {
     cleanupSchema(schema.items);
   }
@@ -311,13 +323,13 @@ export function cleanupSchema(schema: Record<string, any>): void {
  */
 export function buildJsonSchema(
   rows: FieldRowForSchema[],
-  context: SchemaBuildContext = {}
+  context: SchemaBuildContext = {},
 ): Record<string, any> {
   const rootSchema: Record<string, any> = {
     type: 'object',
     properties: {},
     required: [],
-    additionalProperties: false
+    additionalProperties: false,
   };
 
   for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {

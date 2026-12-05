@@ -58,7 +58,7 @@ export function openZipArchive(input: string | Buffer): AdmZip {
     return new AdmZip(input);
   } catch (err: any) {
     throw new MoksyAgreementError(DOCX_MESSAGES.ARCHIVE_OPEN_FAILED(err.message), {
-      filePath: typeof input === 'string' ? input : undefined
+      filePath: typeof input === 'string' ? input : undefined,
     });
   }
 }
@@ -99,7 +99,7 @@ export function parseXmlStringToAst(xmlContent: string, filePath?: string): any[
   const parser = new XMLParser({
     preserveOrder: true,
     ignoreAttributes: false,
-    attributeNamePrefix: '@_'
+    attributeNamePrefix: '@_',
   });
 
   try {
@@ -156,7 +156,7 @@ export function parseParagraphNode(pNode: any): DocxElement | null {
 
   return {
     type: 'paragraph',
-    text: sanitized
+    text: sanitized,
   };
 }
 
@@ -227,12 +227,12 @@ export function parseTableNode(tblNode: any): DocxElement | null {
   const dataRows = rows.slice(1);
   const table: RawTable = {
     headers,
-    rows: dataRows
+    rows: dataRows,
   };
 
   return {
     type: 'table',
-    table
+    table,
   };
 }
 
@@ -241,7 +241,7 @@ export function parseTableNode(tblNode: any): DocxElement | null {
  */
 export const XML_ELEMENT_PARSERS: Record<string, (node: any) => DocxElement | null> = {
   'w:p': parseParagraphNode,
-  'w:tbl': parseTableNode
+  'w:tbl': parseTableNode,
 };
 
 /**

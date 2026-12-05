@@ -24,9 +24,9 @@ describe('request-validator', () => {
         params: {},
         query: {
           search: 'laptop',
-          category: 'electronics'
+          category: 'electronics',
         },
-        headers: {}
+        headers: {},
       };
 
       const result = validateRequest(request, getEndpoint);
@@ -45,9 +45,9 @@ describe('request-validator', () => {
         path: '/products',
         params: {},
         query: {
-          pageSize: '100' // max is 50
+          pageSize: '100', // max is 50
         },
-        headers: {}
+        headers: {},
       };
 
       const result = validateRequest(request, getEndpoint);
@@ -67,9 +67,9 @@ describe('request-validator', () => {
         path: '/products',
         params: {},
         query: {
-          category: 'furniture' // allowed: books, electronics, clothes
+          category: 'furniture', // allowed: books, electronics, clothes
         },
-        headers: {}
+        headers: {},
       };
 
       const result = validateRequest(request, getEndpoint);
@@ -88,9 +88,9 @@ describe('request-validator', () => {
         path: '/products',
         params: {},
         query: {
-          unknownFilter: 'active'
+          unknownFilter: 'active',
         },
-        headers: {}
+        headers: {},
       };
 
       const result = validateRequest(request, getEndpoint);
@@ -112,15 +112,15 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          'content-type': 'application/json'
+          'content-type': 'application/json',
         },
         body: {
           name: 'Wireless Headphones',
           price: 99.99,
           category: 'electronics',
           inStock: true,
-          tags: ['audio', 'wireless']
-        }
+          tags: ['audio', 'wireless'],
+        },
       };
 
       const result = validateRequest(request, postEndpoint);
@@ -137,7 +137,7 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {},
-        body: { name: 'Book', price: 10 }
+        body: { name: 'Book', price: 10 },
       };
 
       const result = validateRequest(request, postEndpoint);
@@ -155,9 +155,9 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          'content-type': 'text/plain'
+          'content-type': 'text/plain',
         },
-        body: 'name=Book'
+        body: 'name=Book',
       };
 
       const result = validateRequest(request, postEndpoint);
@@ -175,7 +175,7 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          'content-type': 'application/json'
+          'content-type': 'application/json',
         },
         body: {
           name: 'Classic Book',
@@ -183,8 +183,8 @@ describe('request-validator', () => {
           category: 'books',
           inStock: true,
           tags: ['reading'],
-          extraField: 'not-in-agreement'
-        }
+          extraField: 'not-in-agreement',
+        },
       };
 
       const result = validateRequest(request, postEndpoint);
@@ -205,15 +205,15 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          'content-type': 'application/json'
+          'content-type': 'application/json',
         },
         body: {
           name: 'Classic Book',
           price: '99.99', // STRING instead of number!
           category: 'books',
           inStock: true,
-          tags: ['reading']
-        }
+          tags: ['reading'],
+        },
       };
 
       const result = validateRequest(request, postEndpoint);
@@ -232,7 +232,7 @@ describe('request-validator', () => {
     it('rejects requests missing required Authorization header', () => {
       const authEndpoint: NormalizedEndpoint = {
         ...getEndpoint,
-        authentication: 'required'
+        authentication: 'required',
       };
 
       const request: EngineRequest = {
@@ -240,7 +240,7 @@ describe('request-validator', () => {
         path: '/products',
         params: {},
         query: {},
-        headers: {}
+        headers: {},
       };
 
       const result = validateRequest(request, authEndpoint);
@@ -254,7 +254,7 @@ describe('request-validator', () => {
     it('rejects invalid Bearer token prefix when bearer auth required', () => {
       const bearerEndpoint: NormalizedEndpoint = {
         ...getEndpoint,
-        authentication: 'bearer'
+        authentication: 'bearer',
       };
 
       const request: EngineRequest = {
@@ -263,8 +263,8 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          authorization: 'Basic dXNlcjpwYXNz'
-        }
+          authorization: 'Basic dXNlcjpwYXNz',
+        },
       };
 
       const result = validateRequest(request, bearerEndpoint);
@@ -278,7 +278,7 @@ describe('request-validator', () => {
     it('accepts valid Bearer token case-insensitively', () => {
       const bearerEndpoint: NormalizedEndpoint = {
         ...getEndpoint,
-        authentication: 'bearer'
+        authentication: 'bearer',
       };
 
       const request: EngineRequest = {
@@ -287,8 +287,8 @@ describe('request-validator', () => {
         params: {},
         query: {},
         headers: {
-          Authorization: 'Bearer test-token-123'
-        }
+          Authorization: 'Bearer test-token-123',
+        },
       };
 
       const result = validateRequest(request, bearerEndpoint);

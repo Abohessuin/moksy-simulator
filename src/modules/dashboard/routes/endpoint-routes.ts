@@ -38,11 +38,12 @@ function projectEndpoints(controller: DashboardController) {
     requestFields: endpoint.requestFields.map((field) => ({
       ...field,
       behavior: field.behavior
-        ? field.behavior.kind + ('recordField' in field.behavior ? `=${field.behavior.recordField}` : '')
-        : undefined
+        ? field.behavior.kind +
+          ('recordField' in field.behavior ? `=${field.behavior.recordField}` : '')
+        : undefined,
     })),
     statuses: allowedStatuses(endpoint),
-    override: controller.getOverride(endpoint)
+    override: controller.getOverride(endpoint),
   }));
 }
 
@@ -52,7 +53,10 @@ function projectEndpoints(controller: DashboardController) {
  * @param app - The Fastify server on which endpoint routes are registered.
  * @param controller - The dashboard controller used by the route handlers.
  */
-export function registerEndpointRoutes(app: FastifyInstance, controller: DashboardController): void {
+export function registerEndpointRoutes(
+  app: FastifyInstance,
+  controller: DashboardController,
+): void {
   const overrideRoute = `${DASHBOARD_API_PREFIX}/endpoints/:key/override`;
 
   app.get(`${DASHBOARD_API_PREFIX}/endpoints`, async () => projectEndpoints(controller));
@@ -62,8 +66,9 @@ export function registerEndpointRoutes(app: FastifyInstance, controller: Dashboa
     async (request, reply) => {
       // Fastify has already decoded the URL parameter once.
       const { key } = request.params;
-      const endpoint = controller.context.agreement.endpoints
-        .find((candidate) => controller.endpointKey(candidate) === key);
+      const endpoint = controller.context.agreement.endpoints.find(
+        (candidate) => controller.endpointKey(candidate) === key,
+      );
       if (!endpoint) {
         return reply.status(404).send({ message: DASHBOARD_MESSAGES.ENDPOINT_NOT_FOUND });
       }
@@ -75,7 +80,7 @@ export function registerEndpointRoutes(app: FastifyInstance, controller: Dashboa
 
       controller.setOverride(key, status === endpoint.successStatus ? undefined : status);
       return { ok: true };
-    }
+    },
   );
 
   app.delete<{ Params: EndpointParams }>(overrideRoute, async (request) => {

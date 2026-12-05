@@ -43,6 +43,6 @@ export function adaptFastifyRequest(req: FastifyRequest): EngineRequest {
     params: (req.params as Record<string, string>) || {},
     query: (req.query as Record<string, string | string[]>) || {},
     headers: req.headers,
-    body: req.body
+    body: req.body,
   };
 }

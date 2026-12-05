@@ -10,12 +10,10 @@ export const HTTP_STATUS = {
   NOT_FOUND: 404,
   METHOD_NOT_ALLOWED: 405,
   UNSUPPORTED_MEDIA_TYPE: 415,
-  INTERNAL_SERVER_ERROR: 500
+  INTERNAL_SERVER_ERROR: 500,
 } as const;
 
 /**
  * Supported MIME content types for request bodies.
  */
-export const SUPPORTED_CONTENT_TYPES = [
-  'application/json'
-] as const;
+export const SUPPORTED_CONTENT_TYPES = ['application/json'] as const;

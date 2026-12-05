@@ -26,7 +26,7 @@ export function createCli(): Command {
           configPath: options.config,
           agreementPath: options.agreement,
           port: options.port,
-          host: options.host
+          host: options.host,
         });
         const agreement = loadAndValidateAgreement(config.agreementPath, config);
         await startServer({ config, agreement });
@@ -38,7 +38,9 @@ export function createCli(): Command {
 
   program
     .command('validate')
-    .description('Validate an API agreement (.docx) file syntax and constraints without starting the server')
+    .description(
+      'Validate an API agreement (.docx) file syntax and constraints without starting the server',
+    )
     .requiredOption('-a, --agreement <path>', 'Path to API agreement (.docx) file')
     .action(async (options) => {
       try {

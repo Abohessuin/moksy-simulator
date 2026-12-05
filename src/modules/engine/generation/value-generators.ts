@@ -8,9 +8,29 @@ export interface GeneratorContext {
 }
 
 const SAMPLE_WORDS = [
-  'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing',
-  'elit', 'sed', 'do', 'eiusmod', 'tempor', 'incididunt', 'ut', 'labore',
-  'et', 'dolore', 'magna', 'aliqua', 'product', 'item', 'book', 'laptop'
+  'lorem',
+  'ipsum',
+  'dolor',
+  'sit',
+  'amet',
+  'consectetur',
+  'adipiscing',
+  'elit',
+  'sed',
+  'do',
+  'eiusmod',
+  'tempor',
+  'incididunt',
+  'ut',
+  'labore',
+  'et',
+  'dolore',
+  'magna',
+  'aliqua',
+  'product',
+  'item',
+  'book',
+  'laptop',
 ];
 
 /**
@@ -103,7 +123,7 @@ export function generateArray(
   schema: any,
   prng: Prng,
   depth: number,
-  context: GeneratorContext
+  context: GeneratorContext,
 ): any[] {
   const minItems = schema.minItems !== undefined ? schema.minItems : 0;
   const declaredMax = schema.maxItems !== undefined ? schema.maxItems : Math.max(minItems, 3);
@@ -132,7 +152,7 @@ export function generateObject(
   schema: any,
   prng: Prng,
   depth: number,
-  context: GeneratorContext
+  context: GeneratorContext,
 ): Record<string, any> {
   const maxDepth = context.maxDepth ?? 5;
   if (depth >= maxDepth) {
@@ -168,7 +188,7 @@ export const SCHEMA_TYPE_GENERATORS: Record<
   boolean: generateBoolean,
   string: generateString,
   array: generateArray,
-  object: generateObject
+  object: generateObject,
 };
 
 /**
@@ -185,7 +205,7 @@ export function generateValue(
   schema: any,
   prng: Prng,
   depth: number = 0,
-  context: GeneratorContext = {}
+  context: GeneratorContext = {},
 ): unknown {
   if (!schema || typeof schema !== 'object') {
     return null;
@@ -193,8 +213,7 @@ export function generateValue(
 
   // Nullable check: 10% chance of returning null if nullable is allowed
   const isNullable =
-    schema.nullable === true ||
-    (Array.isArray(schema.type) && schema.type.includes('null'));
+    schema.nullable === true || (Array.isArray(schema.type) && schema.type.includes('null'));
 
   if (isNullable && prng.next() < 0.1) {
     return null;

@@ -20,7 +20,10 @@ export interface LoadConfigOptions {
  * @param {string} [cwd] - Optional working directory.
  * @returns {string | undefined} Absolute file path or undefined if not provided.
  */
-export function resolveConfigFilePath(configPath?: string, cwd: string = process.cwd()): string | undefined {
+export function resolveConfigFilePath(
+  configPath?: string,
+  cwd: string = process.cwd(),
+): string | undefined {
   if (!configPath) return undefined;
   return path.isAbsolute(configPath) ? configPath : path.resolve(cwd, configPath);
 }
@@ -51,7 +54,7 @@ export function readConfigFile(filePath: string): RawSimulatorConfig {
  */
 export function mergeConfigOverrides(
   base: RawSimulatorConfig,
-  options: LoadConfigOptions
+  options: LoadConfigOptions,
 ): RawSimulatorConfig {
   const merged: RawSimulatorConfig = { ...base };
 
@@ -79,11 +82,10 @@ export function mergeConfigOverrides(
 export function resolveAgreementFilePath(
   rawAgreementPath: string,
   configFilePath?: string,
-  cwd: string = process.cwd()
+  cwd: string = process.cwd(),
 ): string {
-  const baseDir = configFilePath && fs.existsSync(configFilePath)
-    ? path.dirname(configFilePath)
-    : cwd;
+  const baseDir =
+    configFilePath && fs.existsSync(configFilePath) ? path.dirname(configFilePath) : cwd;
 
   const resolved = path.isAbsolute(rawAgreementPath)
     ? rawAgreementPath
@@ -105,7 +107,7 @@ export function resolveAgreementFilePath(
  */
 export function loadConfigFromObject(
   rawConfig: RawSimulatorConfig,
-  sourceContext: string = 'in-memory'
+  sourceContext: string = 'in-memory',
 ): SimulatorConfig {
   return validateConfig(rawConfig, sourceContext);
 }
@@ -126,16 +128,23 @@ export function loadConfig(options: LoadConfigOptions = {}): SimulatorConfig {
     if (fs.existsSync(resolvedConfigPath)) {
       rawConfig = readConfigFile(resolvedConfigPath);
     } else if (options.configPath !== './simulator.config.json') {
-      throw new MoksyConfigError(CONFIG_MESSAGES.FILE_NOT_FOUND(resolvedConfigPath), resolvedConfigPath);
+      throw new MoksyConfigError(
+        CONFIG_MESSAGES.FILE_NOT_FOUND(resolvedConfigPath),
+        resolvedConfigPath,
+      );
     }
   }
 
   const merged = mergeConfigOverrides(rawConfig, options);
   const validated = validateConfig(merged, resolvedConfigPath);
-  const resolvedAgreementPath = resolveAgreementFilePath(validated.agreementPath, resolvedConfigPath, cwd);
+  const resolvedAgreementPath = resolveAgreementFilePath(
+    validated.agreementPath,
+    resolvedConfigPath,
+    cwd,
+  );
 
   return {
     ...validated,
-    agreementPath: resolvedAgreementPath
+    agreementPath: resolvedAgreementPath,
   };
 }

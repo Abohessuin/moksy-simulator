@@ -5,6 +5,7 @@
 **Moksy** is an npm package designed to eliminate frontend developer blockers during backend development. It reads agreed API definitions directly from structured Word document (`.docx`) table templates and static settings (`simulator.config.json`), mounts in-memory mock endpoints dynamically via Fastify, strictly validates frontend requests with Ajv, and generates random dummy response payloads conforming to response schemas using a deterministic, seedable PRNG.
 
 ### Core Technologies
+
 - **Language & Runtime:** TypeScript (Target: ES2022, Module: NodeNext), Node.js (v18+)
 - **HTTP Transport:** Fastify v5 with `@fastify/cors`
 - **Schema Validation:** Ajv v8 with `ajv-formats`
@@ -13,6 +14,7 @@
 - **Testing Framework:** Vitest
 
 ### Strict v1.0.0 Scope Boundaries
+
 - **Included:** Dev-dependency CLI, in-memory route registration, path/query/header/body request validation, deliberate scalar parameter coercion, seeded dummy data generation, optional in-memory CRUD collections, list filtering/search/pagination, static status selection via config, JSON endpoints and no-body responses (such as 204), configurable CORS.
 - **Excluded:** Dashboards/UIs, durable database/file persistence, state retention across server restarts, request logs, artificial delay/latency controllers, bandwidth throttling, random status selection, streaming, WebSockets, GraphQL, and real OAuth/JWT verification.
 
@@ -27,6 +29,7 @@ moksy-library/
 ├── bin/
 │   └── moksy.js                         # Executable CLI entry point (#!/usr/bin/env node)
 ├── src/
+│   ├── API_Agreement_Template.docx      # Blank reusable Word agreement template
 │   ├── index.ts                         # Public library exports
 │   ├── cli.ts                           # Commander CLI definition ('start', 'validate')
 │   │
@@ -65,7 +68,6 @@ moksy-library/
 │       └── route-registrar.ts           # Dynamic route binding
 │
 ├── templates/
-│   ├── API_Agreement_Template.docx      # Blank reusable Word agreement template
 │   └── API_Agreement_Two_Examples.docx  # Reference document with two filled endpoints
 ├── tests/                               # Vitest automated test suites
 ├── simulator.config.json                # Sample static configuration file
@@ -105,6 +107,7 @@ node ./bin/moksy.js start -c ./simulator.config.json -a ./templates/API_Agreemen
 ## Development Conventions & Guidelines
 
 ### 1. Document & Rule Grammar (`.docx` Tables)
+
 - Endpoints in `.docx` documents must include metadata paragraphs:
   - `Method: <GET / POST / PUT / PATCH / DELETE>`
   - `Path: </resource/{id}>`
@@ -126,6 +129,7 @@ node ./bin/moksy.js start -c ./simulator.config.json -a ./templates/API_Agreemen
 - Placeholder cells (`-`, `—`, `none`, empty) denote non-applicable rules or empty request/response bodies.
 
 ### 2. Startup Invariant Guarantees
+
 - **Duplicate Routes:** Rejects duplicate `METHOD + Path` combinations.
 - **Path Parameters:** Every `{param}` in the URL path must be explicitly declared in Request Fields with `Location: path` and `Required: yes`.
 - **Status 204:** Must have `Success body: none` and no body fields defined.
@@ -134,6 +138,7 @@ node ./bin/moksy.js start -c ./simulator.config.json -a ./templates/API_Agreemen
 - **Validation Trigger:** Every endpoint must have at least one error response with `trigger: validation` (typically HTTP 400).
 
 ### 3. Typing and Error Handling
+
 - Never disable warnings or use untyped hacks (`any` assertions). Use explicit schemas and guards.
 - All errors thrown during document parsing or configuration must inherit from `MoksyError` (`MoksyConfigError` or `MoksyAgreementError`) and be routed through `formatDiagnosticError()` to display clean, actionable terminal diagnostics with exact document location.
 - Keep the simulation engine strictly independent of HTTP transport; avoid coupling engine logic to Fastify request/reply objects.

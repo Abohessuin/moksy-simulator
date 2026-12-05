@@ -5,8 +5,14 @@ import { MoksyAgreementError } from '../../src/common/errors.js';
 describe('schema-builder', () => {
   it('builds flat object schema', () => {
     const schema = buildJsonSchema([
-      { field: 'name', type: 'string', required: true, nullable: false, constraints: { minLength: 1, maxLength: 50 } },
-      { field: 'age', type: 'integer', required: false, nullable: false, constraints: { min: 0 } }
+      {
+        field: 'name',
+        type: 'string',
+        required: true,
+        nullable: false,
+        constraints: { minLength: 1, maxLength: 50 },
+      },
+      { field: 'age', type: 'integer', required: false, nullable: false, constraints: { min: 0 } },
     ]);
 
     expect(schema.type).toBe('object');
@@ -21,7 +27,13 @@ describe('schema-builder', () => {
   it('builds nested object schema using dot-notation', () => {
     const schema = buildJsonSchema([
       { field: 'profile', type: 'object', required: true, nullable: false, constraints: {} },
-      { field: 'profile.bio', type: 'string', required: true, nullable: false, constraints: { maxLength: 200 } }
+      {
+        field: 'profile.bio',
+        type: 'string',
+        required: true,
+        nullable: false,
+        constraints: { maxLength: 200 },
+      },
     ]);
 
     expect(schema.properties.profile.type).toBe('object');
@@ -31,10 +43,28 @@ describe('schema-builder', () => {
 
   it('builds array of objects schema with data[] notation', () => {
     const schema = buildJsonSchema([
-      { field: 'items', type: 'array', required: true, nullable: false, constraints: { minItems: 1, maxItems: 10 } },
+      {
+        field: 'items',
+        type: 'array',
+        required: true,
+        nullable: false,
+        constraints: { minItems: 1, maxItems: 10 },
+      },
       { field: 'items[]', type: 'object', required: true, nullable: false, constraints: {} },
-      { field: 'items[].id', type: 'integer', required: true, nullable: false, constraints: { min: 1 } },
-      { field: 'items[].name', type: 'string', required: true, nullable: false, constraints: { minLength: 1 } }
+      {
+        field: 'items[].id',
+        type: 'integer',
+        required: true,
+        nullable: false,
+        constraints: { min: 1 },
+      },
+      {
+        field: 'items[].name',
+        type: 'string',
+        required: true,
+        nullable: false,
+        constraints: { minLength: 1 },
+      },
     ]);
 
     expect(schema.properties.items.type).toBe('array');
@@ -48,8 +78,8 @@ describe('schema-builder', () => {
   it('throws error if child field is declared before parent object', () => {
     expect(() =>
       buildJsonSchema([
-        { field: 'user.name', type: 'string', required: true, nullable: false, constraints: {} }
-      ])
+        { field: 'user.name', type: 'string', required: true, nullable: false, constraints: {} },
+      ]),
     ).toThrow(MoksyAgreementError);
   });
 });

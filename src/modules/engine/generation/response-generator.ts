@@ -20,7 +20,7 @@ export interface GeneratedResponse {
  */
 export function resolveResponseStatus(
   endpoint: NormalizedEndpoint,
-  config?: SimulatorConfig
+  config?: SimulatorConfig,
 ): number {
   if (config?.responses) {
     const routeKey = `${endpoint.method} ${endpoint.path}`;
@@ -39,10 +39,7 @@ export function resolveResponseStatus(
  * @param {number} status - Target status code.
  * @returns {any | null} Target JSON Schema or null.
  */
-export function resolveResponseSchema(
-  endpoint: NormalizedEndpoint,
-  status: number
-): any | null {
+export function resolveResponseSchema(endpoint: NormalizedEndpoint, status: number): any | null {
   if (
     status === 204 ||
     (status === endpoint.successStatus && endpoint.successBodyContentType === 'none')
@@ -65,7 +62,7 @@ export function resolveResponseSchema(
 export function generateResponseForStatus(
   endpoint: NormalizedEndpoint,
   status: number,
-  prng?: Prng
+  prng?: Prng,
 ): GeneratedResponse {
   if (status === 204) return { status };
 
@@ -110,7 +107,7 @@ export function verifyGeneratedPayload(payload: any, schema: any): void {
 export function generateResponse(
   endpoint: NormalizedEndpoint,
   config?: SimulatorConfig,
-  prng?: Prng
+  prng?: Prng,
 ): GeneratedResponse {
   const status = resolveResponseStatus(endpoint, config);
   const effectivePrng = prng || createPrng(config?.seed);

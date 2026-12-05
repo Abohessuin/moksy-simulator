@@ -1,3 +1,3 @@
-"use client";
+'use client';
 
-export { MoksyDevtools } from "./MoksyDevtools.js";
+export { MoksyDevtools } from './MoksyDevtools.js';

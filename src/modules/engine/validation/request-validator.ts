@@ -15,7 +15,7 @@ import { coercePathParameters, coerceQueryParameters } from './parameter-coercer
  */
 export function getHeaderCaseInsensitive(
   headers: Record<string, string | string[] | undefined>,
-  targetHeader: string
+  targetHeader: string,
 ): string | undefined {
   const targetLower = targetHeader.toLowerCase();
   for (const [key, val] of Object.entries(headers)) {
@@ -35,7 +35,7 @@ export function getHeaderCaseInsensitive(
  */
 export function validateAuthentication(
   headers: Record<string, string | string[] | undefined>,
-  authType: AuthType
+  authType: AuthType,
 ): ValidationResult | null {
   if (authType === 'none') return null;
 
@@ -45,13 +45,13 @@ export function validateAuthentication(
     const errorItem: ValidationErrorItem = {
       location: 'header',
       field: 'authorization',
-      message: VALIDATION_MESSAGES.MISSING_AUTH_HEADER
+      message: VALIDATION_MESSAGES.MISSING_AUTH_HEADER,
     };
     return {
       isValid: false,
       status: HTTP_STATUS.UNAUTHORIZED,
       errorPayload: { message: VALIDATION_MESSAGES.MISSING_AUTH_HEADER },
-      errors: [errorItem]
+      errors: [errorItem],
     };
   }
 
@@ -61,13 +61,13 @@ export function validateAuthentication(
       const errorItem: ValidationErrorItem = {
         location: 'header',
         field: 'authorization',
-        message: VALIDATION_MESSAGES.INVALID_BEARER_TOKEN
+        message: VALIDATION_MESSAGES.INVALID_BEARER_TOKEN,
       };
       return {
         isValid: false,
         status: HTTP_STATUS.UNAUTHORIZED,
         errorPayload: { message: VALIDATION_MESSAGES.INVALID_BEARER_TOKEN },
-        errors: [errorItem]
+        errors: [errorItem],
       };
     }
   }
@@ -83,7 +83,7 @@ export function validateAuthentication(
  */
 export function validateContentType(
   headers: Record<string, string | string[] | undefined>,
-  bodyType: BodyContentType
+  bodyType: BodyContentType,
 ): ValidationResult | null {
   if (bodyType !== 'json') return null;
 
@@ -93,31 +93,31 @@ export function validateContentType(
     const errorItem: ValidationErrorItem = {
       location: 'header',
       field: 'content-type',
-      message: VALIDATION_MESSAGES.MISSING_CONTENT_TYPE
+      message: VALIDATION_MESSAGES.MISSING_CONTENT_TYPE,
     };
     return {
       isValid: false,
       status: HTTP_STATUS.BAD_REQUEST,
       errorPayload: { message: VALIDATION_MESSAGES.MISSING_CONTENT_TYPE },
-      errors: [errorItem]
+      errors: [errorItem],
     };
   }
 
   const isSupported = SUPPORTED_CONTENT_TYPES.some((mime) =>
-    contentType.toLowerCase().includes(mime)
+    contentType.toLowerCase().includes(mime),
   );
 
   if (!isSupported) {
     const errorItem: ValidationErrorItem = {
       location: 'header',
       field: 'content-type',
-      message: VALIDATION_MESSAGES.UNSUPPORTED_MEDIA_TYPE(contentType)
+      message: VALIDATION_MESSAGES.UNSUPPORTED_MEDIA_TYPE(contentType),
     };
     return {
       isValid: false,
       status: HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
       errorPayload: { message: VALIDATION_MESSAGES.UNSUPPORTED_MEDIA_TYPE(contentType) },
-      errors: [errorItem]
+      errors: [errorItem],
     };
   }
 
@@ -134,7 +134,7 @@ export function validateContentType(
 export function validateWithAjv(
   schema: any,
   data: any,
-  location: 'path' | 'query' | 'header' | 'body'
+  location: 'path' | 'query' | 'header' | 'body',
 ): ValidationErrorItem[] {
   if (!schema) return [];
   const validate = defaultAjv.compile(schema);
@@ -148,7 +148,7 @@ export function validateWithAjv(
  * @returns {Record<string, string | undefined>} Lowercase headers map.
  */
 export function normalizeHeadersToLowercase(
-  headers: Record<string, string | string[] | undefined>
+  headers: Record<string, string | string[] | undefined>,
 ): Record<string, string | undefined> {
   const normalized: Record<string, string | undefined> = {};
   for (const [key, val] of Object.entries(headers)) {
@@ -167,7 +167,7 @@ export function normalizeHeadersToLowercase(
  */
 export function validateRequest(
   request: EngineRequest,
-  endpoint: NormalizedEndpoint
+  endpoint: NormalizedEndpoint,
 ): ValidationResult {
   const agreed400Schema = endpoint.errorResponses[HTTP_STATUS.BAD_REQUEST]?.schema;
 
@@ -184,7 +184,7 @@ export function validateRequest(
   // Step 3: Path parameter deliberate coercion and validation
   const { coerced: coercedParams, errors: pathCoercionErrors } = coercePathParameters(
     request.params,
-    endpoint.pathSchema
+    endpoint.pathSchema,
   );
   collectedErrors.push(...pathCoercionErrors);
 
@@ -197,7 +197,7 @@ export function validateRequest(
   const { coerced: coercedQuery, errors: queryCoercionErrors } = coerceQueryParameters(
     request.query,
     endpoint.querySchema,
-    endpoint.requestFields
+    endpoint.requestFields,
   );
   collectedErrors.push(...queryCoercionErrors);
 
@@ -214,7 +214,7 @@ export function validateRequest(
   }
 
   // Step 6: Strict JSON body validation (Zero implicit coercion!)
-  let validatedBody = request.body;
+  const validatedBody = request.body;
   if (endpoint.requestBodyContentType === 'json' && endpoint.bodySchema) {
     const bodyAjvErrors = validateWithAjv(endpoint.bodySchema, request.body, 'body');
     collectedErrors.push(...bodyAjvErrors);
@@ -226,7 +226,7 @@ export function validateRequest(
       isValid: false,
       status: HTTP_STATUS.BAD_REQUEST,
       errorPayload: formatValidationResponse(collectedErrors, agreed400Schema),
-      errors: collectedErrors
+      errors: collectedErrors,
     };
   }
 
@@ -235,11 +235,11 @@ export function validateRequest(
     params: coercedParams,
     query: coercedQuery,
     headers: normalizedHeaders,
-    body: validatedBody
+    body: validatedBody,
   };
 
   return {
     isValid: true,
-    coercedRequest
+    coercedRequest,
   };
 }

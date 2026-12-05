@@ -6,10 +6,10 @@ import type {
   Scenario,
   ScenarioRun,
   Workspace,
-} from "./types";
+} from './types';
 
 // The iframe is served by Moksy, so relative requests always use that same server.
-const ROOT = "/_moksy/api";
+const ROOT = '/_moksy/api';
 
 /** URL of the official API agreement template served by the active Moksy process. */
 export const AGREEMENT_TEMPLATE_URL = `${ROOT}/agreement-template`;
@@ -23,21 +23,17 @@ export const AGREEMENT_TEMPLATE_URL = `${ROOT}/agreement-template`;
  * @returns The parsed response body.
  * @throws An error containing the server message when the response is unsuccessful.
  */
-export async function request<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body !== undefined && !headers.has("content-type")) {
-    headers.set("content-type", "application/json");
+  if (init.body !== undefined && !headers.has('content-type')) {
+    headers.set('content-type', 'application/json');
   }
   const response = await fetch(`${ROOT}${path}`, {
     ...init,
     headers,
   });
   const body = response.status === 204 ? undefined : await response.json();
-  if (!response.ok)
-    throw new Error(body?.message ?? "Dashboard request failed");
+  if (!response.ok) throw new Error(body?.message ?? 'Dashboard request failed');
   return body as T;
 }
 
@@ -47,20 +43,18 @@ export async function request<T>(
  * @param signal - Optional signal used to cancel all dashboard requests.
  * @returns The workspace, endpoint catalog, and collection snapshots.
  */
-export async function loadDashboard(
-  signal?: AbortSignal,
-): Promise<DashboardData> {
+export async function loadDashboard(signal?: AbortSignal): Promise<DashboardData> {
   const [workspace, endpoints, collections] = await Promise.all([
-    request<Workspace>("/workspace", { signal }),
-    request<Endpoint[]>("/endpoints", { signal }),
-    request<CollectionSnapshot[]>("/collections", { signal }),
+    request<Workspace>('/workspace', { signal }),
+    request<Endpoint[]>('/endpoints', { signal }),
+    request<CollectionSnapshot[]>('/collections', { signal }),
   ]);
   return { workspace, endpoints, collections };
 }
 
 /** @returns A promise that resolves after runtime data and response overrides are reset. */
 export async function resetWorkspace(): Promise<void> {
-  await request("/workspace/reset", { method: "POST" });
+  await request('/workspace/reset', { method: 'POST' });
 }
 
 /**
@@ -70,12 +64,9 @@ export async function resetWorkspace(): Promise<void> {
  * @param status - The agreed HTTP status to activate.
  * @returns A promise that resolves after the override is applied.
  */
-export async function applyResponseStatus(
-  key: string,
-  status: number,
-): Promise<void> {
+export async function applyResponseStatus(key: string, status: number): Promise<void> {
   await request(`/endpoints/${encodeURIComponent(key)}/override`, {
-    method: "PUT",
+    method: 'PUT',
     body: JSON.stringify({ status }),
   });
 }
@@ -88,7 +79,7 @@ export async function applyResponseStatus(
  */
 export async function resetResponseStatus(key: string): Promise<void> {
   await request(`/endpoints/${encodeURIComponent(key)}/override`, {
-    method: "DELETE",
+    method: 'DELETE',
   });
 }
 
@@ -100,8 +91,8 @@ export async function resetResponseStatus(key: string): Promise<void> {
  */
 export async function loadTesting(signal?: AbortSignal) {
   const [recorder, scenarios] = await Promise.all([
-    request<Recorder>("/recorder", { signal }),
-    request<Scenario[]>("/scenarios", { signal }),
+    request<Recorder>('/recorder', { signal }),
+    request<Scenario[]>('/scenarios', { signal }),
   ]);
   return { recorder, scenarios };
 }
@@ -113,7 +104,7 @@ export async function loadTesting(signal?: AbortSignal) {
  * @returns A promise that resolves after the recording state changes.
  */
 export async function setRecording(active: boolean): Promise<void> {
-  await request(`/recorder/${active ? "start" : "stop"}`, { method: "POST" });
+  await request(`/recorder/${active ? 'start' : 'stop'}`, { method: 'POST' });
 }
 
 /**
@@ -123,12 +114,9 @@ export async function setRecording(active: boolean): Promise<void> {
  * @param eventIds - Identifiers of the captured requests to include.
  * @returns A promise that resolves after the scenario is saved.
  */
-export async function saveScenario(
-  name: string,
-  eventIds: string[],
-): Promise<void> {
-  await request("/scenarios", {
-    method: "POST",
+export async function saveScenario(name: string, eventIds: string[]): Promise<void> {
+  await request('/scenarios', {
+    method: 'POST',
     body: JSON.stringify({ name, eventIds }),
   });
 }
@@ -141,7 +129,7 @@ export async function saveScenario(
  */
 export function runScenario(id: string): Promise<ScenarioRun> {
   return request(`/scenarios/${encodeURIComponent(id)}/run`, {
-    method: "POST",
+    method: 'POST',
   });
 }
 
@@ -152,5 +140,5 @@ export function runScenario(id: string): Promise<ScenarioRun> {
  * @returns A promise that resolves after deletion.
  */
 export async function deleteScenario(id: string): Promise<void> {
-  await request(`/scenarios/${encodeURIComponent(id)}`, { method: "DELETE" });
+  await request(`/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

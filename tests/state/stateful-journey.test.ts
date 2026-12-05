@@ -15,12 +15,12 @@ describe('stateful collection journey', () => {
     allowedOrigins: ['*'],
     seed: 42,
     agreementPath,
-    responses: {}
+    responses: {},
   };
 
   async function makeApp(
     customConfig: SimulatorConfig = config,
-    includePutEndpoint = false
+    includePutEndpoint = false,
   ): Promise<FastifyInstance> {
     const agreement = loadAndValidateAgreement(agreementPath, customConfig);
     if (includePutEndpoint) {
@@ -28,12 +28,12 @@ describe('stateful collection journey', () => {
       agreement.endpoints.push({
         ...patchEndpoint,
         apiName: 'Replace product',
-        method: 'PUT'
+        method: 'PUT',
       });
     }
     const app = createApp({
       config: customConfig,
-      agreement
+      agreement,
     });
     await app.ready();
     apps.push(app);
@@ -55,8 +55,8 @@ describe('stateful collection journey', () => {
         name: 'Ahmed Laptop',
         price: 850,
         category: 'electronics',
-        tags: ['work']
-      }
+        tags: ['work'],
+      },
     });
     expect(createResponse.statusCode).toBe(201);
     const created = JSON.parse(createResponse.payload);
@@ -71,7 +71,7 @@ describe('stateful collection journey', () => {
       method: 'PATCH',
       url: `/products/${created.id}`,
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Ahmed Work Laptop', price: 900 }
+      payload: { name: 'Ahmed Work Laptop', price: 900 },
     });
     expect(patchResponse.statusCode).toBe(200);
     const updated = JSON.parse(patchResponse.payload);
@@ -81,7 +81,7 @@ describe('stateful collection journey', () => {
 
     const searchResponse = await app.inject({
       method: 'GET',
-      url: '/products?search=Ahmed&category=electronics&page=1&pageSize=5'
+      url: '/products?search=Ahmed&category=electronics&page=1&pageSize=5',
     });
     expect(searchResponse.statusCode).toBe(200);
     const searchBody = JSON.parse(searchResponse.payload);
@@ -113,7 +113,7 @@ describe('stateful collection journey', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Before replace', price: 10, category: 'books' }
+      payload: { name: 'Before replace', price: 10, category: 'books' },
     });
     const created = JSON.parse(createdResponse.payload);
 
@@ -121,7 +121,7 @@ describe('stateful collection journey', () => {
       method: 'PUT',
       url: `/products/${created.id}`,
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'After replace', price: 25, category: 'electronics' }
+      payload: { name: 'After replace', price: 25, category: 'electronics' },
     });
     expect(replaceResponse.statusCode).toBe(200);
     const replaced = JSON.parse(replaceResponse.payload);
@@ -134,7 +134,7 @@ describe('stateful collection journey', () => {
   it('does not mutate the collection when a configured failure is selected', async () => {
     const failureConfig: SimulatorConfig = {
       ...config,
-      responses: { 'POST /products': 500 }
+      responses: { 'POST /products': 500 },
     };
     const app = await makeApp(failureConfig);
     const before = await app.inject({ method: 'GET', url: '/products?search=FailureOnly' });
@@ -143,7 +143,7 @@ describe('stateful collection journey', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'FailureOnly', price: 20, category: 'books' }
+      payload: { name: 'FailureOnly', price: 20, category: 'books' },
     });
     expect(failedCreate.statusCode).toBe(500);
 

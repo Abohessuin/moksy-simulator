@@ -5,7 +5,9 @@ describe('route-adapter', () => {
   it('converts OpenAPI path parameters to Fastify colon format', () => {
     expect(convertPathToFastifySyntax('/products')).toBe('/products');
     expect(convertPathToFastifySyntax('/categories/{id}')).toBe('/categories/:id');
-    expect(convertPathToFastifySyntax('/users/{userId}/orders/{orderId}/items')).toBe('/users/:userId/orders/:orderId/items');
+    expect(convertPathToFastifySyntax('/users/{userId}/orders/{orderId}/items')).toBe(
+      '/users/:userId/orders/:orderId/items',
+    );
   });
 
   it('adapts Fastify request into protocol-agnostic EngineRequest', () => {
@@ -16,9 +18,9 @@ describe('route-adapter', () => {
       query: { page: '2' },
       headers: {
         'content-type': 'application/json',
-        authorization: 'Bearer token'
+        authorization: 'Bearer token',
       },
-      body: { name: 'Sample' }
+      body: { name: 'Sample' },
     };
 
     const engineReq = adaptFastifyRequest(mockFastifyReq);

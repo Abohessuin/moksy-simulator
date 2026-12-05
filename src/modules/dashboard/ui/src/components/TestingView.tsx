@@ -26,8 +26,19 @@ interface TestingViewProps {
  */
 export function TestingView(props: TestingViewProps) {
   const {
-    recorder, scenarios, scenarioName, selectedEvents, pending, error, notice,
-    onNameChange, onToggleEvent, onToggleRecording, onSave, onRun, onDelete
+    recorder,
+    scenarios,
+    scenarioName,
+    selectedEvents,
+    pending,
+    error,
+    notice,
+    onNameChange,
+    onToggleEvent,
+    onToggleRecording,
+    onSave,
+    onRun,
+    onDelete,
   } = props;
 
   return (
@@ -46,7 +57,7 @@ export function TestingView(props: TestingViewProps) {
           ['1', 'Record', 'Use your frontend while it talks to Moksy.'],
           ['2', 'Review & save', 'Keep meaningful requests and their expected status.'],
           ['3', 'Run on Mock', 'Replay the calls through the active agreement.'],
-          ['4', 'Real backend', 'Planned with explicit URL and credential safety.']
+          ['4', 'Real backend', 'Planned with explicit URL and credential safety.'],
         ].map(([number, title, text]) => (
           <article key={number}>
             <b>{number}</b>
@@ -69,46 +80,72 @@ export function TestingView(props: TestingViewProps) {
               aria-label="Scenario name"
               disabled={pending}
             />
-            <button onClick={onSave} disabled={pending}>Save selected</button>
+            <button onClick={onSave} disabled={pending}>
+              Save selected
+            </button>
           </>
         )}
       </div>
       <h3>Captured requests</h3>
       <div className="eventList">
-        {recorder.events.length ? recorder.events.map((event) => (
-          <div className="event" key={event.id}>
-            <input
-              type="checkbox"
-              checked={selectedEvents.has(event.id)}
-              onChange={() => onToggleEvent(event.id)}
-              aria-label={`Select ${event.method} ${event.url}`}
-              disabled={pending}
-            />
-            <Method value={event.method} />
-            <div>
-              <strong className="mono">{event.url}</strong>
-              <small>{new Date(event.capturedAt).toLocaleTimeString()}</small>
+        {recorder.events.length ? (
+          recorder.events.map((event) => (
+            <div className="event" key={event.id}>
+              <input
+                type="checkbox"
+                checked={selectedEvents.has(event.id)}
+                onChange={() => onToggleEvent(event.id)}
+                aria-label={`Select ${event.method} ${event.url}`}
+                disabled={pending}
+              />
+              <Method value={event.method} />
+              <div>
+                <strong className="mono">{event.url}</strong>
+                <small>{new Date(event.capturedAt).toLocaleTimeString()}</small>
+              </div>
+              <span className={`chip ${event.status >= 400 ? 'danger' : 'success'}`}>
+                {event.status}
+              </span>
             </div>
-            <span className={`chip ${event.status >= 400 ? 'danger' : 'success'}`}>{event.status}</span>
+          ))
+        ) : (
+          <div className="empty">
+            No captured requests. Start recording, then use the connected application.
           </div>
-        )) : (
-          <div className="empty">No captured requests. Start recording, then use the connected application.</div>
         )}
       </div>
       <h3 className="savedTitle">Saved scenarios</h3>
       <div className="eventList">
-        {scenarios.length ? scenarios.map((scenario) => (
-          <div className="event" key={scenario.id}>
-            <div>
-              <strong>{scenario.name}</strong>
-              <small>{scenario.steps.length} steps · {new Date(scenario.updatedAt).toLocaleString()}</small>
+        {scenarios.length ? (
+          scenarios.map((scenario) => (
+            <div className="event" key={scenario.id}>
+              <div>
+                <strong>{scenario.name}</strong>
+                <small>
+                  {scenario.steps.length} steps · {new Date(scenario.updatedAt).toLocaleString()}
+                </small>
+              </div>
+              <button onClick={() => onRun(scenario.id)} disabled={pending}>
+                ▷ Run mock
+              </button>
+              <button
+                className="dangerText"
+                onClick={() => onDelete(scenario.id)}
+                disabled={pending}
+              >
+                Delete
+              </button>
             </div>
-            <button onClick={() => onRun(scenario.id)} disabled={pending}>▷ Run mock</button>
-            <button className="dangerText" onClick={() => onDelete(scenario.id)} disabled={pending}>Delete</button>
-          </div>
-        )) : <div className="empty">No saved scenarios yet.</div>}
+          ))
+        ) : (
+          <div className="empty">No saved scenarios yet.</div>
+        )}
       </div>
-      {notice && <div className="toast" role="status">{notice}</div>}
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,10 @@
-import { AuthType, BodyContentType, FieldLocation, FieldType, HttpMethod } from '../../common/types.js';
+import {
+  AuthType,
+  BodyContentType,
+  FieldLocation,
+  FieldType,
+  HttpMethod,
+} from '../../common/types.js';
 
 /**
  * Mapping of supported HTTP methods in uppercase.
@@ -8,7 +14,7 @@ export const HTTP_METHOD_MAP: Record<string, HttpMethod> = {
   POST: 'POST',
   PUT: 'PUT',
   PATCH: 'PATCH',
-  DELETE: 'DELETE'
+  DELETE: 'DELETE',
 };
 
 /**
@@ -18,7 +24,7 @@ export const AUTH_NORMALIZATION_MAP: Record<string, AuthType> = {
   none: 'none',
   '-': 'none',
   bearer: 'bearer',
-  required: 'required'
+  required: 'required',
 };
 
 /**
@@ -28,7 +34,7 @@ export const REQUEST_BODY_MAP: Record<string, BodyContentType> = {
   json: 'json',
   'application/json': 'json',
   none: 'none',
-  '-': 'none'
+  '-': 'none',
 };
 
 /**
@@ -38,7 +44,7 @@ export const SUCCESS_BODY_MAP: Record<string, BodyContentType> = {
   json: 'json',
   'application/json': 'json',
   none: 'none',
-  '-': 'none'
+  '-': 'none',
 };
 
 /**
@@ -48,7 +54,7 @@ export const LOCATION_MAP: Record<string, FieldLocation> = {
   path: 'path',
   query: 'query',
   header: 'header',
-  body: 'body'
+  body: 'body',
 };
 
 /**
@@ -60,7 +66,7 @@ export const TYPE_MAP: Record<string, FieldType> = {
   number: 'number',
   boolean: 'boolean',
   object: 'object',
-  array: 'array'
+  array: 'array',
 };
 
 /**
@@ -70,7 +76,7 @@ export const BOOLEAN_VALUE_MAP: Record<string, boolean> = {
   yes: true,
   true: true,
   no: false,
-  false: false
+  false: false,
 };
 
 /**

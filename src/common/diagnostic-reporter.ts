@@ -5,7 +5,7 @@ export function formatDiagnosticError(error: unknown): string {
     const lines = [
       '==============================================================',
       ' [Moksy Agreement Error] API agreement validation failed',
-      '=============================================================='
+      '==============================================================',
     ];
     if (error.context.filePath) lines.push(`  Document : ${error.context.filePath}`);
     if (error.context.endpoint) lines.push(`  Endpoint : ${error.context.endpoint}`);
@@ -21,7 +21,7 @@ export function formatDiagnosticError(error: unknown): string {
     const lines = [
       '==============================================================',
       ' [Moksy Configuration Error] Invalid simulator configuration',
-      '=============================================================='
+      '==============================================================',
     ];
     if (error.filePath) lines.push(`  File    : ${error.filePath}`);
     lines.push(`  Problem : ${error.message.replace(/^\[Moksy Config Error.*?\]:\s*/, '')}`);

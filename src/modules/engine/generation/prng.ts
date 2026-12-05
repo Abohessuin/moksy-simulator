@@ -57,11 +57,12 @@ export interface Prng {
  * expect(val1).toBe(val2); // Guaranteed identical!
  */
 export function createPrng(seed?: number): Prng {
-  const initialSeed = seed !== undefined ? seed >>> 0 : (Date.now() ^ (Math.random() * 0x100000000)) >>> 0;
+  const initialSeed =
+    seed !== undefined ? seed >>> 0 : (Date.now() ^ (Math.random() * 0x100000000)) >>> 0;
   let state = initialSeed;
 
   function next(): number {
-    state = (state + 0x6D2B79F5) | 0;
+    state = (state + 0x6d2b79f5) | 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -99,6 +100,6 @@ export function createPrng(seed?: number): Prng {
     nextFloat,
     nextBoolean,
     pickOne,
-    getSeed: () => initialSeed
+    getSeed: () => initialSeed,
   };
 }

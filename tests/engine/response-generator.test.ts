@@ -56,7 +56,7 @@ describe('response-generator', () => {
       path: '/products/{id}',
       successStatus: 204,
       successBodyContentType: 'none',
-      successResponseSchema: undefined
+      successResponseSchema: undefined,
     };
 
     const response = generateResponse(deleteEndpoint);
@@ -67,8 +67,8 @@ describe('response-generator', () => {
   it('generates agreed error body when status 500 is selected in static configuration', () => {
     const config: any = {
       responses: {
-        'GET /products': 500
-      }
+        'GET /products': 500,
+      },
     };
 
     const response = generateResponse(getEndpoint, config);

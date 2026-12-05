@@ -7,7 +7,8 @@ import { ValidationErrorItem } from '../types.js';
  */
 export const AJV_KEYWORD_MESSAGE_BUILDERS: Record<string, (err: any) => string> = {
   required: (err) => `Field "${err.params?.missingProperty}" is required`,
-  additionalProperties: (err) => `Unknown property "${err.params?.additionalProperty}" is not allowed`,
+  additionalProperties: (err) =>
+    `Unknown property "${err.params?.additionalProperty}" is not allowed`,
   minimum: (err) => `must be >= ${err.params?.limit}`,
   maximum: (err) => `must be <= ${err.params?.limit}`,
   minLength: (err) => `must be at least ${err.params?.limit} characters long`,
@@ -16,7 +17,7 @@ export const AJV_KEYWORD_MESSAGE_BUILDERS: Record<string, (err: any) => string> 
   maxItems: (err) => `must not contain more than ${err.params?.limit} items`,
   enum: (err) => `must be one of: [${err.params?.allowedValues?.join(', ')}]`,
   pattern: (err) => `must match pattern ${err.params?.pattern}`,
-  type: (err) => `expected type "${err.params?.type}"`
+  type: (err) => `expected type "${err.params?.type}"`,
 };
 
 /**
@@ -57,7 +58,7 @@ export function extractFieldFromAjvError(err: any): string {
  */
 export function convertAjvErrorsToValidationItems(
   ajvErrors: any[] | null | undefined,
-  location: FieldLocation
+  location: FieldLocation,
 ): ValidationErrorItem[] {
   if (!ajvErrors || ajvErrors.length === 0) return [];
 
@@ -69,7 +70,7 @@ export function convertAjvErrorsToValidationItems(
     return {
       location,
       field,
-      message
+      message,
     };
   });
 }
@@ -91,17 +92,17 @@ export function convertAjvErrorsToValidationItems(
  */
 export function formatValidationResponse(
   errors: ValidationErrorItem[],
-  agreed400Schema?: any
+  agreed400Schema?: any,
 ): Record<string, any> {
   const basePayload: Record<string, any> = {
     message: VALIDATION_MESSAGES.VALIDATION_FAILED,
-    errors
+    errors,
   };
 
   // If agreed error schema does not define an "errors" array, return just message
   if (agreed400Schema?.properties && !agreed400Schema.properties.errors) {
     return {
-      message: `${VALIDATION_MESSAGES.VALIDATION_FAILED}: ${errors.map((e) => `${e.field} (${e.message})`).join(', ')}`
+      message: `${VALIDATION_MESSAGES.VALIDATION_FAILED}: ${errors.map((e) => `${e.field} (${e.message})`).join(', ')}`,
     };
   }
 

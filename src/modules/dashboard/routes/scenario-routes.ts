@@ -20,7 +20,10 @@ interface CreateScenarioBody {
  * @param app - The Fastify server on which scenario routes are registered.
  * @param controller - The dashboard controller used by the route handlers.
  */
-export function registerScenarioRoutes(app: FastifyInstance, controller: DashboardController): void {
+export function registerScenarioRoutes(
+  app: FastifyInstance,
+  controller: DashboardController,
+): void {
   const scenariosRoute = `${DASHBOARD_API_PREFIX}/scenarios`;
 
   app.get(scenariosRoute, async () => controller.listScenarios());
@@ -30,19 +33,24 @@ export function registerScenarioRoutes(app: FastifyInstance, controller: Dashboa
     if (typeof body?.name !== 'string' || !body.name.trim()) {
       return reply.status(400).send({ message: DASHBOARD_MESSAGES.SCENARIO_NAME_REQUIRED });
     }
-    if (!Array.isArray(body.eventIds) || !body.eventIds.length ||
-      !body.eventIds.every((id): id is string => typeof id === 'string')) {
+    if (
+      !Array.isArray(body.eventIds) ||
+      !body.eventIds.length ||
+      !body.eventIds.every((id): id is string => typeof id === 'string')
+    ) {
       return reply.status(400).send({ message: DASHBOARD_MESSAGES.EVENTS_REQUIRED });
     }
     if (body.description !== undefined && typeof body.description !== 'string') {
       return reply.status(400).send({ message: DASHBOARD_MESSAGES.INVALID_REQUEST });
     }
 
-    return reply.status(201).send(controller.saveScenario({
-      name: body.name,
-      description: body.description,
-      eventIds: body.eventIds
-    }));
+    return reply.status(201).send(
+      controller.saveScenario({
+        name: body.name,
+        description: body.description,
+        eventIds: body.eventIds,
+      }),
+    );
   });
 
   app.delete<{ Params: ScenarioParams }>(`${scenariosRoute}/:id`, async (request, reply) => {

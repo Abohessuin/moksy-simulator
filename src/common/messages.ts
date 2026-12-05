@@ -12,13 +12,13 @@ export const CONFIG_MESSAGES = {
     `Config property "seed" must be an integer (received: ${JSON.stringify(val)})`,
   AGREEMENT_PATH_REQUIRED:
     'Config property "agreementPath" is required and must be a non-empty string path to a .docx file',
-  RESPONSES_NOT_OBJECT: 'Config property "responses" must be an object mapping "METHOD /path" to HTTP status codes',
+  RESPONSES_NOT_OBJECT:
+    'Config property "responses" must be an object mapping "METHOD /path" to HTTP status codes',
   RESPONSE_KEY_INVALID: (key: string) =>
     `Invalid response key "${key}". Expected format: "METHOD /path" (e.g., "GET /products")`,
   RESPONSE_METHOD_UNSUPPORTED: (method: string, supported: string) =>
     `Invalid HTTP method "${method}" in response key. Supported: ${supported}`,
-  RESPONSE_PATH_INVALID: (path: string) =>
-    `Invalid path "${path}". Paths must begin with "/"`,
+  RESPONSE_PATH_INVALID: (path: string) => `Invalid path "${path}". Paths must begin with "/"`,
   RESPONSE_STATUS_INVALID: (status: unknown, key: string) =>
     `Invalid HTTP status code ${JSON.stringify(status)} for response "${key}". Must be an integer between 100 and 599`,
   FILE_NOT_FOUND: (path: string) => `Config file not found: ${path}`,
@@ -28,7 +28,7 @@ export const CONFIG_MESSAGES = {
   SELECTED_STATUS_NOT_IN_AGREEMENT: (status: number, route: string, available: string) =>
     `Selected status ${status} for "${route}" is not defined in the API agreement. Available statuses: [${available}]`,
   ROUTE_NOT_IN_AGREEMENT: (route: string) =>
-    `Configured response "${route}" does not match any endpoint defined in the API agreement`
+    `Configured response "${route}" does not match any endpoint defined in the API agreement`,
 } as const;
 
 export const DOCX_MESSAGES = {
@@ -39,7 +39,8 @@ export const DOCX_MESSAGES = {
   MISSING_BODY_CONTAINER: 'Invalid Word XML: missing <w:body> container',
   DUPLICATE_SECTION_TABLE: (section: string) => `Duplicate table found for section "${section}"`,
   DUPLICATE_METADATA: (key: string) => `Duplicate metadata entry for "${key}"`,
-  INCOMPLETE_ENDPOINT: (name: string, missing: string) => `Endpoint "${name}" is missing required section: ${missing}`
+  INCOMPLETE_ENDPOINT: (name: string, missing: string) =>
+    `Endpoint "${name}" is missing required section: ${missing}`,
 } as const;
 
 export const AGREEMENT_MESSAGES = {
@@ -49,13 +50,17 @@ export const AGREEMENT_MESSAGES = {
     `Invalid HTTP Method "${method}". Supported: ${supported}`,
   MISSING_PATH: 'Missing required metadata "Path"',
   INVALID_PATH: (path: string) => `Invalid Path "${path}". Path must begin with "/"`,
-  INVALID_AUTH: (auth: string) => `Invalid Authentication "${auth}". Supported: none, bearer, required`,
+  INVALID_AUTH: (auth: string) =>
+    `Invalid Authentication "${auth}". Supported: none, bearer, required`,
   INVALID_REQUEST_BODY: (rb: string) => `Invalid Request body "${rb}". Supported: json, none`,
-  INVALID_SUCCESS_STATUS: (status: string) => `Invalid Success status "${status}". Must be a 2xx status code`,
+  INVALID_SUCCESS_STATUS: (status: string) =>
+    `Invalid Success status "${status}". Must be a 2xx status code`,
   INVALID_SUCCESS_BODY: (sb: string) => `Invalid Success body "${sb}". Supported: json, none`,
   NO_BODY_204: 'HTTP status 204 must have Success body set to "none" and no response body defined',
-  MISSING_VALIDATION_TRIGGER: 'Endpoint must define at least one Error Response with trigger "validation" (e.g. status 400)',
-  DUPLICATE_OPERATION: (op: string) => `Duplicate endpoint definition: "${op}" is defined more than once`,
+  MISSING_VALIDATION_TRIGGER:
+    'Endpoint must define at least one Error Response with trigger "validation" (e.g. status 400)',
+  DUPLICATE_OPERATION: (op: string) =>
+    `Duplicate endpoint definition: "${op}" is defined more than once`,
   MISSING_PATH_PARAM_IN_TABLE: (param: string, path: string) =>
     `Path parameter "{${param}}" in URL "${path}" is missing from Request Fields table with Location "path"`,
   UNDECLARED_PATH_PARAM: (field: string, path: string) =>
@@ -77,19 +82,21 @@ export const AGREEMENT_MESSAGES = {
   INVALID_ERROR_STATUS: (status: string) =>
     `Invalid Error Status "${status}". Must be a 4xx or 5xx HTTP code`,
   INVALID_ERROR_TRIGGER: (trigger: string, supported: string) =>
-    `Invalid Error Trigger "${trigger}". Supported: ${supported}`
+    `Invalid Error Trigger "${trigger}". Supported: ${supported}`,
 } as const;
 
 export const RULE_MESSAGES = {
   INVALID_SYNTAX: (token: string) => `Invalid rule syntax "${token}". Expected "key=value"`,
-  UNKNOWN_KEY: (key: string, valid: string) => `Unknown rule key "${key}". Valid rule keys: ${valid}`,
+  UNKNOWN_KEY: (key: string, valid: string) =>
+    `Unknown rule key "${key}". Valid rule keys: ${valid}`,
   TYPE_MISMATCH: (rule: string, expected: string, received: string) =>
     `Rule "${rule}" is only valid for ${expected} (received on "${received}")`,
   INVALID_NUMBER: (rule: string, val: string) => `Invalid number for "${rule}": "${val}"`,
   INVALID_NON_NEGATIVE_INT: (rule: string, val: string) =>
     `Invalid non-negative integer for "${rule}": "${val}"`,
   INVALID_REGEX: (pattern: string, err: string) => `Invalid regex pattern "${pattern}": ${err}`,
-  ENUM_BRACKETS_REQUIRED: (raw: string) => `Enum values must be enclosed in brackets "[...]", received: "${raw}"`,
+  ENUM_BRACKETS_REQUIRED: (raw: string) =>
+    `Enum values must be enclosed in brackets "[...]", received: "${raw}"`,
   ENUM_EMPTY: 'Enum cannot be empty',
   ENUM_INVALID_NUMBER: (val: string, type: string) =>
     `Enum value "${val}" is not a valid number for ${type} field`,
@@ -97,8 +104,9 @@ export const RULE_MESSAGES = {
     `Enum value "${val}" is not a valid boolean (expected true or false)`,
   DEFAULT_INVALID_INT: (raw: string) => `Invalid integer default value: "${raw}"`,
   DEFAULT_INVALID_NUM: (raw: string) => `Invalid number default value: "${raw}"`,
-  DEFAULT_INVALID_BOOL: (raw: string) => `Invalid boolean default value "${raw}". Expected true or false`,
-  DEFAULT_INVALID_JSON: (type: string, raw: string) => `Invalid JSON default for ${type}: "${raw}"`
+  DEFAULT_INVALID_BOOL: (raw: string) =>
+    `Invalid boolean default value "${raw}". Expected true or false`,
+  DEFAULT_INVALID_JSON: (type: string, raw: string) => `Invalid JSON default for ${type}: "${raw}"`,
 } as const;
 
 export const VALIDATION_MESSAGES = {
@@ -115,14 +123,14 @@ export const VALIDATION_MESSAGES = {
   COERCION_NUMBER_FAILED: (field: string, val: string) =>
     `Field "${field}" must be a valid number, received "${val}"`,
   COERCION_BOOLEAN_FAILED: (field: string, val: string) =>
-    `Field "${field}" must be a boolean (true or false), received "${val}"`
+    `Field "${field}" must be a boolean (true or false), received "${val}"`,
 } as const;
 
 export const GENERATOR_MESSAGES = {
   UNSATISFIABLE_SCHEMA: (msg: string) =>
     `Generated response payload failed response schema validation: ${msg}`,
   EXCEEDED_MAX_DEPTH: 'Maximum schema generation depth (5) exceeded',
-  UNSUPPORTED_TYPE: (type: string) => `Unsupported schema type for response generation: "${type}"`
+  UNSUPPORTED_TYPE: (type: string) => `Unsupported schema type for response generation: "${type}"`,
 } as const;
 
 export const SERVER_MESSAGES = {
@@ -133,5 +141,5 @@ export const SERVER_MESSAGES = {
   MALFORMED_JSON: 'Malformed JSON in request body',
   SHUTDOWN_SIGNAL: (signal: string) =>
     `Received ${signal}. Shutting down Moksy server gracefully...`,
-  SERVER_STARTED: (url: string) => `Moksy mock server listening at ${url}`
+  SERVER_STARTED: (url: string) => `Moksy mock server listening at ${url}`,
 } as const;

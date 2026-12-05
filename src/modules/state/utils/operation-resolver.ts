@@ -3,7 +3,7 @@ import type { StatefulOperation } from '../types/index.js';
 
 const OPERATIONS: Record<'collection' | 'item', Partial<Record<string, StatefulOperation>>> = {
   collection: { GET: 'list', POST: 'create' },
-  item: { GET: 'read', PATCH: 'patch', PUT: 'replace', DELETE: 'delete' }
+  item: { GET: 'read', PATCH: 'patch', PUT: 'replace', DELETE: 'delete' },
 };
 
 /**

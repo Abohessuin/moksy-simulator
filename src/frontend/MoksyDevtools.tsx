@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { DevtoolsView } from "./components/DevtoolsView.js";
+import { useState } from 'react';
+import { DevtoolsView } from './components/DevtoolsView.js';
 
 /**
  * Opens the dashboard through the application's local Moksy proxy.

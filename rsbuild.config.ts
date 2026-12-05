@@ -2,9 +2,7 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginDts } from 'rsbuild-plugin-dts';
 
 export default defineConfig({
-  plugins: [
-    pluginDts(),
-  ],
+  plugins: [pluginDts()],
   source: {
     entry: {
       index: './src/index.ts',

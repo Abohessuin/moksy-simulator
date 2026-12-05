@@ -4,7 +4,7 @@ import {
   generateResponse,
   generateResponseForStatus,
   resolveResponseStatus,
-  validateRequest
+  validateRequest,
 } from '../modules/engine/index.js';
 import { executeStatefulRequest } from '../modules/state/index.js';
 import { SERVER_CONSTANTS } from './constants.js';
@@ -21,7 +21,7 @@ import { ServerOptions } from './types.js';
  */
 export function createEndpointHandler(
   endpoint: NormalizedEndpoint,
-  options: ServerOptions
+  options: ServerOptions,
 ): (req: FastifyRequest, reply: FastifyReply) => Promise<FastifyReply> {
   const { config, prng } = options;
 
@@ -44,13 +44,15 @@ export function createEndpointHandler(
     let response;
 
     if (endpoint.collection && options.statefulRuntime) {
-      response = selectedStatus === endpoint.successStatus
-        ? executeStatefulRequest(endpoint, validation.coercedRequest, options.statefulRuntime)
-        : generateResponseForStatus(endpoint, selectedStatus, options.statefulRuntime.prng);
+      response =
+        selectedStatus === endpoint.successStatus
+          ? executeStatefulRequest(endpoint, validation.coercedRequest, options.statefulRuntime)
+          : generateResponseForStatus(endpoint, selectedStatus, options.statefulRuntime.prng);
     } else {
-      response = selectedStatus === resolveResponseStatus(endpoint, config)
-        ? generateResponse(endpoint, config, prng)
-        : generateResponseForStatus(endpoint, selectedStatus, prng);
+      response =
+        selectedStatus === resolveResponseStatus(endpoint, config)
+          ? generateResponse(endpoint, config, prng)
+          : generateResponseForStatus(endpoint, selectedStatus, prng);
     }
 
     options.dashboard?.capture({
@@ -60,7 +62,7 @@ export function createEndpointHandler(
       url: req.url,
       headers: req.headers,
       status: response.status,
-      responseBody: response.body
+      responseBody: response.body,
     });
 
     if (response.status === 204) {
@@ -96,7 +98,7 @@ export function registerDynamicRoutes(app: FastifyInstance, options: ServerOptio
     app.route({
       method: endpoint.method,
       url: fastifyPath,
-      handler
+      handler,
     });
   }
 }

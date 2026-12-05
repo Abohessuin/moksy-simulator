@@ -8,11 +8,20 @@ import type { Endpoint, EndpointFilter, EndpointGroup } from './types';
  * @param search - The method, path, or name text to match.
  * @returns Endpoints that satisfy both the type filter and search text.
  */
-export function filterEndpoints(endpoints: Endpoint[], filter: EndpointFilter, search: string): Endpoint[] {
+export function filterEndpoints(
+  endpoints: Endpoint[],
+  filter: EndpointFilter,
+  search: string,
+): Endpoint[] {
   const query = search.toLowerCase();
   return endpoints.filter((endpoint) => {
-    const typeMatches = filter === 'all' || (filter === 'stateful' ? Boolean(endpoint.collection) : !endpoint.collection);
-    return typeMatches && `${endpoint.method} ${endpoint.path} ${endpoint.name}`.toLowerCase().includes(query);
+    const typeMatches =
+      filter === 'all' ||
+      (filter === 'stateful' ? Boolean(endpoint.collection) : !endpoint.collection);
+    return (
+      typeMatches &&
+      `${endpoint.method} ${endpoint.path} ${endpoint.name}`.toLowerCase().includes(query)
+    );
   });
 }
 
@@ -36,7 +45,9 @@ export function selectEndpoint(endpoints: Endpoint[], selectedKey: string): Endp
 export function groupEndpoints(endpoints: Endpoint[]): EndpointGroup[] {
   const groups = new Map<string, Endpoint[]>();
   for (const endpoint of endpoints) {
-    const label = endpoint.collection ? `Stateful · ${endpoint.collection}` : 'Independent · Stateless';
+    const label = endpoint.collection
+      ? `Stateful · ${endpoint.collection}`
+      : 'Independent · Stateless';
     const items = groups.get(label) ?? [];
     items.push(endpoint);
     groups.set(label, items);

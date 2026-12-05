@@ -25,7 +25,7 @@ function endpointKey(endpoint: NormalizedEndpoint): string {
  */
 export function createDashboardController(
   context: DashboardContext,
-  store = new ScenarioStore()
+  store = new ScenarioStore(),
 ): DashboardController {
   const overrides = new Map<string, number>();
   const recorder = createRequestRecorder(endpointKey);
@@ -70,8 +70,8 @@ export function createDashboardController(
     snapshotCollections() {
       return [...context.runtime.collections.values()].map((collection) => ({
         name: collection.name,
-        records: structuredClone(collection.records)
+        records: structuredClone(collection.records),
       }));
-    }
+    },
   };
 }

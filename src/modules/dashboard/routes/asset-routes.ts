@@ -9,7 +9,7 @@ const CONTENT_TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.json': 'application/json; charset=utf-8'
+  '.json': 'application/json; charset=utf-8',
 };
 
 /**
@@ -23,7 +23,7 @@ function dashboardDirectory(): string | undefined {
     path.resolve(moduleDirectory, 'dashboard'),
     path.resolve(process.cwd(), 'dist/dashboard'),
     path.resolve(process.cwd(), 'node_modules/moksy/dist/dashboard'),
-    path.resolve(path.dirname(process.argv[1] ?? ''), '../dist/dashboard')
+    path.resolve(path.dirname(process.argv[1] ?? ''), '../dist/dashboard'),
   ].find((candidate) => fs.existsSync(path.join(candidate, 'index.html')));
 }
 
@@ -37,16 +37,19 @@ function dashboardDirectory(): string | undefined {
 function sendDashboardAsset(assetPath: string, reply: FastifyReply): FastifyReply {
   const directory = dashboardDirectory();
   if (!directory) {
-    return reply.type('text/html; charset=utf-8').send(
-      '<!doctype html><div id="root">Dashboard assets are not built. Run <code>npm run build</code>.</div>'
-    );
+    return reply
+      .type('text/html; charset=utf-8')
+      .send(
+        '<!doctype html><div id="root">Dashboard assets are not built. Run <code>npm run build</code>.</div>',
+      );
   }
 
   const requested = assetPath && assetPath !== '/' ? assetPath : 'index.html';
   const resolved = path.resolve(directory, requested);
-  const safePath = resolved.startsWith(`${directory}${path.sep}`) && fs.existsSync(resolved)
-    ? resolved
-    : path.join(directory, 'index.html');
+  const safePath =
+    resolved.startsWith(`${directory}${path.sep}`) && fs.existsSync(resolved)
+      ? resolved
+      : path.join(directory, 'index.html');
   const contentType = CONTENT_TYPES[path.extname(safePath)] ?? 'application/octet-stream';
   return reply.type(contentType).send(fs.createReadStream(safePath));
 }
@@ -60,5 +63,6 @@ export function registerAssetRoutes(app: FastifyInstance): void {
   app.get(DASHBOARD_PREFIX, async (_request, reply) => sendDashboardAsset('index.html', reply));
   app.get(`${DASHBOARD_PREFIX}/`, async (_request, reply) => reply.redirect(DASHBOARD_PREFIX));
   app.get<{ Params: { '*': string } }>(`${DASHBOARD_PREFIX}/*`, async (request, reply) =>
-    sendDashboardAsset(request.params['*'], reply));
+    sendDashboardAsset(request.params['*'], reply),
+  );
 }

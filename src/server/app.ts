@@ -21,7 +21,7 @@ import { createDashboardController, registerDashboardRoutes } from '../modules/d
  */
 export function createApp(options: ServerOptions): FastifyInstance {
   const app = fastify({
-    logger: false // Strict v1.0.0 mandate: no request logs
+    logger: false, // Strict v1.0.0 mandate: no request logs
   });
 
   // 1. Configure CORS and browser preflight
@@ -32,7 +32,7 @@ export function createApp(options: ServerOptions): FastifyInstance {
     origin: originSetting,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
-    credentials: true
+    credentials: true,
   });
 
   // 2. Custom 404 Route Not Found handler
@@ -50,7 +50,7 @@ export function createApp(options: ServerOptions): FastifyInstance {
       .header('content-type', SERVER_CONSTANTS.JSON_CONTENT_TYPE)
       .send({
         error: 'Not Found',
-        message: SERVER_MESSAGES.ROUTE_NOT_FOUND(req.method, req.url)
+        message: SERVER_MESSAGES.ROUTE_NOT_FOUND(req.method, req.url),
       });
   });
 
@@ -59,15 +59,14 @@ export function createApp(options: ServerOptions): FastifyInstance {
     // Intercept JSON body parser syntax errors
     const isMalformedJson =
       error.statusCode === 400 &&
-      (error.message.includes('JSON') || error.message.includes('Unexpected') || error.name === 'SyntaxError');
+      (error.message.includes('JSON') ||
+        error.message.includes('Unexpected') ||
+        error.name === 'SyntaxError');
 
     if (isMalformedJson) {
-      return reply
-        .status(400)
-        .header('content-type', SERVER_CONSTANTS.JSON_CONTENT_TYPE)
-        .send({
-          message: SERVER_MESSAGES.MALFORMED_JSON
-        });
+      return reply.status(400).header('content-type', SERVER_CONSTANTS.JSON_CONTENT_TYPE).send({
+        message: SERVER_MESSAGES.MALFORMED_JSON,
+      });
     }
 
     const statusCode = error.statusCode || 500;
@@ -75,21 +74,21 @@ export function createApp(options: ServerOptions): FastifyInstance {
       .status(statusCode)
       .header('content-type', SERVER_CONSTANTS.JSON_CONTENT_TYPE)
       .send({
-        message: error.message
+        message: error.message,
       });
   });
 
   // 4. Create the shared state runtime and local dashboard controls.
-  const statefulRuntime = options.statefulRuntime || createStatefulRuntime(
-    options.agreement,
-    options.config,
-    options.prng
-  );
-  const dashboard = options.dashboard || createDashboardController({
-    config: options.config,
-    agreement: options.agreement,
-    runtime: statefulRuntime
-  });
+  const statefulRuntime =
+    options.statefulRuntime ||
+    createStatefulRuntime(options.agreement, options.config, options.prng);
+  const dashboard =
+    options.dashboard ||
+    createDashboardController({
+      config: options.config,
+      agreement: options.agreement,
+      runtime: statefulRuntime,
+    });
   const runtimeOptions = { ...options, statefulRuntime, dashboard };
   if (options.dashboardEnabled !== false) registerDashboardRoutes(app, dashboard);
 

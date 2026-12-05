@@ -32,9 +32,15 @@ export function EndpointDetailsView(props: EndpointDetailsViewProps) {
         </span>
       </div>
       <p className="caption">
-        {endpoint.name} · {endpoint.collection ? (
-          <>Collection: <b>{endpoint.collection}</b></>
-        ) : <b>Independent response</b>} · Success: <b>{endpoint.successStatus}</b>
+        {endpoint.name} ·{' '}
+        {endpoint.collection ? (
+          <>
+            Collection: <b>{endpoint.collection}</b>
+          </>
+        ) : (
+          <b>Independent response</b>
+        )}{' '}
+        · Success: <b>{endpoint.successStatus}</b>
       </p>
       <h3>Request contract</h3>
       <div className="tableWrap">
@@ -49,16 +55,20 @@ export function EndpointDetailsView(props: EndpointDetailsViewProps) {
             </tr>
           </thead>
           <tbody>
-            {endpoint.requestFields.length ? endpoint.requestFields.map((field) => (
-              <tr key={`${field.location}-${field.field}`}>
-                <td className="mono">{field.field}</td>
-                <td>{field.location}</td>
-                <td>{field.type}</td>
-                <td>{field.required ? 'Yes' : 'No'}</td>
-                <td>{field.behavior ?? '—'}</td>
+            {endpoint.requestFields.length ? (
+              endpoint.requestFields.map((field) => (
+                <tr key={`${field.location}-${field.field}`}>
+                  <td className="mono">{field.field}</td>
+                  <td>{field.location}</td>
+                  <td>{field.type}</td>
+                  <td>{field.required ? 'Yes' : 'No'}</td>
+                  <td>{field.behavior ?? '—'}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5}>No request fields defined.</td>
               </tr>
-            )) : (
-              <tr><td colSpan={5}>No request fields defined.</td></tr>
             )}
           </tbody>
         </table>
@@ -70,7 +80,10 @@ export function EndpointDetailsView(props: EndpointDetailsViewProps) {
       )}
       <div className="behavior">
         <h2>Mock response behavior</h2>
-        <p>Choose a status declared in this endpoint agreement. Request validation still takes precedence.</p>
+        <p>
+          Choose a status declared in this endpoint agreement. Request validation still takes
+          precedence.
+        </p>
         <div className="behaviorControls">
           <select
             aria-label="Response status"
@@ -80,14 +93,17 @@ export function EndpointDetailsView(props: EndpointDetailsViewProps) {
           >
             {endpoint.statuses.map((value) => (
               <option value={value} key={value}>
-                {value}{value === endpoint.successStatus ? ' · normal success' : ' · agreed error'}
+                {value}
+                {value === endpoint.successStatus ? ' · normal success' : ' · agreed error'}
               </option>
             ))}
           </select>
         </div>
         <ActionError message={error} />
         <div className="rightActions">
-          <button onClick={onReset} disabled={pending}>Reset to normal</button>
+          <button onClick={onReset} disabled={pending}>
+            Reset to normal
+          </button>
           <button className="primary" onClick={onApply} disabled={pending}>
             {pending ? 'Applying…' : 'Apply behavior'}
           </button>

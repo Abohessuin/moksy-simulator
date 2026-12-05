@@ -1,8 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import type { ScenarioStore } from '../scenario-store.js';
-import type { CapturedRequest, DashboardContext, DashboardController, DashboardScenario } from '../types/index.js';
+import type {
+  CapturedRequest,
+  DashboardContext,
+  DashboardController,
+  DashboardScenario,
+} from '../types/index.js';
 
-type ScenarioService = Pick<DashboardController, 'listScenarios' | 'saveScenario' | 'deleteScenario'>;
+type ScenarioService = Pick<
+  DashboardController,
+  'listScenarios' | 'saveScenario' | 'deleteScenario'
+>;
 
 /**
  * Creates persistence operations for scenarios assembled from recorded events.
@@ -15,7 +23,7 @@ type ScenarioService = Pick<DashboardController, 'listScenarios' | 'saveScenario
 export function createScenarioService(
   context: DashboardContext,
   store: ScenarioStore,
-  getEvents: () => CapturedRequest[]
+  getEvents: () => CapturedRequest[],
 ): ScenarioService {
   return {
     /**
@@ -34,7 +42,9 @@ export function createScenarioService(
      */
     saveScenario(input): DashboardScenario {
       const scenarios = store.read();
-      const existing = input.id ? scenarios.find((scenario) => scenario.id === input.id) : undefined;
+      const existing = input.id
+        ? scenarios.find((scenario) => scenario.id === input.id)
+        : undefined;
       const selected = getEvents().filter((event) => input.eventIds.includes(event.id));
       const now = new Date().toISOString();
       const scenario: DashboardScenario = {
@@ -45,11 +55,17 @@ export function createScenarioService(
         agreementPath: context.agreement.filePath,
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
-        steps: selected.map((event) => ({ ...event, expectedStatus: event.status, assertSchema: true }))
+        steps: selected.map((event) => ({
+          ...event,
+          expectedStatus: event.status,
+          assertSchema: true,
+        })),
       };
-      store.write(existing
-        ? scenarios.map((item) => item.id === existing.id ? scenario : item)
-        : [...scenarios, scenario]);
+      store.write(
+        existing
+          ? scenarios.map((item) => (item.id === existing.id ? scenario : item))
+          : [...scenarios, scenario],
+      );
       return scenario;
     },
     /**
@@ -59,6 +75,6 @@ export function createScenarioService(
      */
     deleteScenario(id): void {
       store.write(store.read().filter((scenario) => scenario.id !== id));
-    }
+    },
   };
 }

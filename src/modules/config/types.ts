@@ -23,5 +23,5 @@ export const DEFAULT_CONFIG: Omit<SimulatorConfig, 'agreementPath'> = {
   port: 4500,
   basePath: '',
   allowedOrigins: ['*'],
-  responses: {}
+  responses: {},
 };

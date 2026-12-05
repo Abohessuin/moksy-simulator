@@ -8,7 +8,10 @@ import type { DashboardController } from '../types/index.js';
  * @param app - The Fastify server on which recorder routes are registered.
  * @param controller - The dashboard controller used by the route handlers.
  */
-export function registerRecorderRoutes(app: FastifyInstance, controller: DashboardController): void {
+export function registerRecorderRoutes(
+  app: FastifyInstance,
+  controller: DashboardController,
+): void {
   const recorderRoute = `${DASHBOARD_API_PREFIX}/recorder`;
 
   app.get(recorderRoute, async () => controller.recordingStatus());

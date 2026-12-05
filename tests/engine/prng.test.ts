@@ -9,7 +9,7 @@ describe('prng (Mulberry32)', () => {
       prng1.nextInt(1, 100),
       prng1.nextFloat(0, 10),
       prng1.nextBoolean(),
-      prng1.pickOne(['a', 'b', 'c', 'd'])
+      prng1.pickOne(['a', 'b', 'c', 'd']),
     ];
 
     const prng2 = createPrng(12345);
@@ -18,7 +18,7 @@ describe('prng (Mulberry32)', () => {
       prng2.nextInt(1, 100),
       prng2.nextFloat(0, 10),
       prng2.nextBoolean(),
-      prng2.pickOne(['a', 'b', 'c', 'd'])
+      prng2.pickOne(['a', 'b', 'c', 'd']),
     ];
 
     expect(seq1).toEqual(seq2);

@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
-import type { DashboardTab, Workspace } from "../types";
-import { ActionError } from "./Feedback";
+import type { ReactNode } from 'react';
+import type { DashboardTab, Workspace } from '../types';
+import { ActionError } from './Feedback';
 
 interface DashboardViewProps {
   workspace: Workspace;
@@ -20,21 +20,13 @@ interface DashboardViewProps {
  */
 export function DashboardView(props: DashboardViewProps) {
   const embedded =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("embedded") === "true";
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embedded') === 'true';
 
-  const {
-    workspace,
-    endpointCount,
-    tab,
-    notice,
-    error,
-    children,
-    onTabChange,
-  } = props;
+  const { workspace, endpointCount, tab, notice, error, children, onTabChange } = props;
 
   return (
-    <div className={`screen${embedded ? " embedded" : ""}`}>
+    <div className={`screen${embedded ? ' embedded' : ''}`}>
       {!embedded && (
         <div className="ambient">
           <i />
@@ -60,16 +52,10 @@ export function DashboardView(props: DashboardViewProps) {
           </div>
         </header>
         <nav className="tabs" aria-label="Dashboard sections">
-          <button
-            className={tab === "setup" ? "active" : ""}
-            onClick={() => onTabChange("setup")}
-          >
+          <button className={tab === 'setup' ? 'active' : ''} onClick={() => onTabChange('setup')}>
             ☷ Setup
           </button>
-          <button
-            className={tab === "apis" ? "active" : ""}
-            onClick={() => onTabChange("apis")}
-          >
+          <button className={tab === 'apis' ? 'active' : ''} onClick={() => onTabChange('apis')}>
             ▣ APIs <b>{endpointCount}</b>
           </button>
         </nav>
@@ -80,7 +66,7 @@ export function DashboardView(props: DashboardViewProps) {
         <footer>
           <span>ⓘ Local dashboard · Real Moksy runtime</span>
           <span>
-            <i /> Agreement-driven mocking · Seed {workspace.seed.split(" ")[0]}
+            <i /> Agreement-driven mocking · Seed {workspace.seed.split(' ')[0]}
           </span>
         </footer>
       </section>

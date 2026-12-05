@@ -10,7 +10,7 @@ export const devtoolsStyles = {
     backdropFilter: 'blur(4px)',
     padding: 24,
     display: 'grid',
-    placeItems: 'center'
+    placeItems: 'center',
   },
   launcher: {
     position: 'fixed',
@@ -26,7 +26,7 @@ export const devtoolsStyles = {
     background: 'linear-gradient(145deg, #1aa48f, #0b685e)',
     color: '#fff',
     boxShadow: '0 10px 30px rgba(11, 104, 94, .35)',
-    font: '800 20px/1 ui-sans-serif, system-ui, sans-serif'
+    font: '800 20px/1 ui-sans-serif, system-ui, sans-serif',
   },
   panel: {
     width: 'min(1180px, 100%)',
@@ -35,7 +35,7 @@ export const devtoolsStyles = {
     borderRadius: 18,
     overflow: 'hidden',
     background: '#eaf0f1',
-    boxShadow: '0 32px 100px rgba(0, 0, 0, .35)'
+    boxShadow: '0 32px 100px rgba(0, 0, 0, .35)',
   },
   closeButton: {
     position: 'absolute',
@@ -50,7 +50,7 @@ export const devtoolsStyles = {
     color: '#34495a',
     cursor: 'pointer',
     boxShadow: '0 6px 18px rgba(22, 48, 56, .14)',
-    font: '700 20px/1 ui-sans-serif, system-ui, sans-serif'
+    font: '700 20px/1 ui-sans-serif, system-ui, sans-serif',
   },
-  frame: { width: '100%', height: '100%', border: 0, display: 'block' }
+  frame: { width: '100%', height: '100%', border: 0, display: 'block' },
 } satisfies Record<string, CSSProperties>;

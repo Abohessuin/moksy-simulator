@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import { loadAndValidateAgreement } from '../../src/modules/agreement/agreement-loader.js';
 import { SimulatorConfig } from '../../src/modules/config/types.js';
@@ -15,8 +16,8 @@ describe('agreement-loader integration test with user template', () => {
       agreementPath: sampleDocxPath,
       responses: {
         'GET /products': 200,
-        'POST /products': 201
-      }
+        'POST /products': 201,
+      },
     };
 
     const agreement = loadAndValidateAgreement(sampleDocxPath, config);
@@ -43,7 +44,7 @@ describe('agreement-loader integration test with user template', () => {
     expect(getEp.collection).toBe('products');
     expect(getEp.requestFields.find((field) => field.field === 'search')?.behavior).toEqual({
       kind: 'search',
-      recordField: 'name'
+      recordField: 'name',
     });
 
     // Verify POST /products
@@ -74,8 +75,8 @@ describe('agreement-loader integration test with user template', () => {
       allowedOrigins: ['*'],
       agreementPath: sampleDocxPath,
       responses: {
-        'GET /products': 500
-      }
+        'GET /products': 500,
+      },
     };
 
     const agreement = loadAndValidateAgreement(sampleDocxPath, config);
@@ -83,7 +84,6 @@ describe('agreement-loader integration test with user template', () => {
   });
 
   it('loads and validates agreement directly from an in-memory Buffer (UI upload simulation)', () => {
-    const fs = require('node:fs');
     const docxBuffer = fs.readFileSync(sampleDocxPath);
     const agreement = loadAndValidateAgreement(docxBuffer);
     expect(agreement.endpoints.length).toBe(5);

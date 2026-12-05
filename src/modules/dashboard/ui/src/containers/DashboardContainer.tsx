@@ -72,7 +72,10 @@ export function DashboardContainer() {
       <div hidden={tab !== 'setup'}>
         <SetupView
           workspace={data.workspace}
-          recordCount={data.collections.reduce((sum, collection) => sum + collection.records.length, 0)}
+          recordCount={data.collections.reduce(
+            (sum, collection) => sum + collection.records.length,
+            0,
+          )}
           pending={action.pending}
           onReset={reset}
         />

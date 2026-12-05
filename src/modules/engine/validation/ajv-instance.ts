@@ -16,7 +16,7 @@ export function createAjvInstance(): any {
     coerceTypes: false,
     useDefaults: true,
     removeAdditional: false,
-    strict: false
+    strict: false,
   });
 
   addFormats(ajv);

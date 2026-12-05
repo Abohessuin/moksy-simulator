@@ -12,13 +12,13 @@ const METADATA_KEY_MAP: Record<string, keyof RawEndpointMetadata> = {
   authentication: 'authentication',
   requestbody: 'requestBody',
   successstatus: 'successStatus',
-  successbody: 'successBody'
+  successbody: 'successBody',
 };
 
 const SECTION_HEADER_PATTERNS: Array<{ section: SectionKind; regex: RegExp }> = [
   { section: 'request_fields', regex: /^\d*\s*request\s+fields$/i },
   { section: 'success_response', regex: /^\d*\s*success\s+response(?:\s+fields)?$/i },
-  { section: 'error_responses', regex: /^\d*\s*error\s+responses?$/i }
+  { section: 'error_responses', regex: /^\d*\s*error\s+responses?$/i },
 ];
 
 /**
@@ -30,8 +30,10 @@ export function identifyTableKind(table: RawTable): SectionKind | 'unknown' {
   const normalizedHeaders = table.headers.map((h) => h.toLowerCase().trim());
 
   if (normalizedHeaders.includes('location')) return 'request_fields';
-  if (normalizedHeaders.includes('trigger') || normalizedHeaders.includes('status')) return 'error_responses';
-  if (normalizedHeaders.includes('field') && normalizedHeaders.includes('type')) return 'success_response';
+  if (normalizedHeaders.includes('trigger') || normalizedHeaders.includes('status'))
+    return 'error_responses';
+  if (normalizedHeaders.includes('field') && normalizedHeaders.includes('type'))
+    return 'success_response';
 
   return 'unknown';
 }
@@ -55,8 +57,12 @@ export function detectSectionHeading(text: string): SectionKind | null {
  * @param {string} text - Paragraph text.
  * @returns {{ key: keyof RawEndpointMetadata; value: string } | null} Metadata entry or null.
  */
-export function extractMetadataEntry(text: string): { key: keyof RawEndpointMetadata; value: string } | null {
-  const match = text.match(/^(API\s+name|Method|Path|Collection|Authentication|Request\s+body|Success\s+status|Success\s+body):\s*(.*)$/i);
+export function extractMetadataEntry(
+  text: string,
+): { key: keyof RawEndpointMetadata; value: string } | null {
+  const match = text.match(
+    /^(API\s+name|Method|Path|Collection|Authentication|Request\s+body|Success\s+status|Success\s+body):\s*(.*)$/i,
+  );
   if (!match) return null;
 
   const rawKey = match[1].toLowerCase().replace(/\s+/g, '');
@@ -65,7 +71,7 @@ export function extractMetadataEntry(text: string): { key: keyof RawEndpointMeta
 
   return {
     key: propertyKey,
-    value: match[2].trim()
+    value: match[2].trim(),
   };
 }
 
@@ -94,27 +100,30 @@ export const TABLE_ASSIGNERS: Record<
   request_fields: (block, table) => {
     if (block.requestFieldsTable) {
       throw new MoksyAgreementError(DOCX_MESSAGES.DUPLICATE_SECTION_TABLE('Request fields'), {
-        endpoint: block.metadata.apiName
+        endpoint: block.metadata.apiName,
       });
     }
     block.requestFieldsTable = table;
   },
   success_response: (block, table) => {
     if (block.successResponseTable) {
-      throw new MoksyAgreementError(DOCX_MESSAGES.DUPLICATE_SECTION_TABLE('Success response fields'), {
-        endpoint: block.metadata.apiName
-      });
+      throw new MoksyAgreementError(
+        DOCX_MESSAGES.DUPLICATE_SECTION_TABLE('Success response fields'),
+        {
+          endpoint: block.metadata.apiName,
+        },
+      );
     }
     block.successResponseTable = table;
   },
   error_responses: (block, table) => {
     if (block.errorResponsesTable) {
       throw new MoksyAgreementError(DOCX_MESSAGES.DUPLICATE_SECTION_TABLE('Error responses'), {
-        endpoint: block.metadata.apiName
+        endpoint: block.metadata.apiName,
       });
     }
     block.errorResponsesTable = table;
-  }
+  },
 };
 
 /**
@@ -126,7 +135,7 @@ export const TABLE_ASSIGNERS: Record<
 export function assignTableToBlock(
   block: RawEndpointBlock,
   table: RawTable,
-  activeSection: SectionKind | null
+  activeSection: SectionKind | null,
 ): void {
   const autoKind = identifyTableKind(table);
   const targetSection = autoKind !== 'unknown' ? autoKind : activeSection;
@@ -156,7 +165,7 @@ export function processDocumentElement(el: DocxElement, state: EndpointCollector
     if (endpointName !== null) {
       finalizeCurrentBlock(state);
       state.currentBlock = {
-        metadata: { apiName: endpointName }
+        metadata: { apiName: endpointName },
       };
       state.currentSection = null;
       return;
@@ -214,7 +223,7 @@ export function extractEndpointBlocks(elements: DocxElement[]): RawEndpointBlock
   const state: EndpointCollectorState = {
     blocks: [],
     currentBlock: null,
-    currentSection: null
+    currentSection: null,
   };
 
   for (const el of elements) {

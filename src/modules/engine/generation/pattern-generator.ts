@@ -5,12 +5,12 @@ export const CHAR_SETS = {
   UPPER: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   LOWER: 'abcdefghijklmnopqrstuvwxyz',
   ALPHANUM_UPPER: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  ALPHANUM: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+  ALPHANUM: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
 } as const;
 
 export const ESCAPE_CHARSETS: Record<string, string> = {
   d: CHAR_SETS.DIGITS,
-  w: CHAR_SETS.ALPHANUM
+  w: CHAR_SETS.ALPHANUM,
 };
 
 interface FastPathMatcher {
@@ -72,7 +72,7 @@ function generateFixedLengthFromRegex(
   pattern: string,
   regex: RegExp,
   charset: string,
-  prng: Prng
+  prng: Prng,
 ): string {
   const match = pattern.match(regex);
   const length = match ? parseInt(match[1], 10) : 1;
@@ -85,24 +85,27 @@ function generateFixedLengthFromRegex(
 export const FAST_PATH_MATCHERS: FastPathMatcher[] = [
   {
     matches: (p) => /\\d\{4\}-\\d\{2\}-\\d\{2\}T\\d\{2\}:\\d\{2\}:\\d\{2\}Z/.test(p),
-    generate: (_p, prng) => generateIsoDateTime(prng)
+    generate: (_p, prng) => generateIsoDateTime(prng),
   },
   {
     matches: (p) => /\\d\{4\}-\\d\{2\}-\\d\{2\}/.test(p),
-    generate: (_p, prng) => generateIsoDate(prng)
+    generate: (_p, prng) => generateIsoDate(prng),
   },
   {
     matches: (p) => /^\[A-Z0-9\]\{(\d+)\}$/.test(p),
-    generate: (p, prng) => generateFixedLengthFromRegex(p, /^\[A-Z0-9\]\{(\d+)\}$/, CHAR_SETS.ALPHANUM_UPPER, prng)
+    generate: (p, prng) =>
+      generateFixedLengthFromRegex(p, /^\[A-Z0-9\]\{(\d+)\}$/, CHAR_SETS.ALPHANUM_UPPER, prng),
   },
   {
     matches: (p) => /^\\d\{(\d+)\}$/.test(p),
-    generate: (p, prng) => generateFixedLengthFromRegex(p, /^\\d\{(\d+)\}$/, CHAR_SETS.DIGITS, prng)
+    generate: (p, prng) =>
+      generateFixedLengthFromRegex(p, /^\\d\{(\d+)\}$/, CHAR_SETS.DIGITS, prng),
   },
   {
     matches: (p) => /^\[A-Z\]\{(\d+)\}$/.test(p),
-    generate: (p, prng) => generateFixedLengthFromRegex(p, /^\[A-Z\]\{(\d+)\}$/, CHAR_SETS.UPPER, prng)
-  }
+    generate: (p, prng) =>
+      generateFixedLengthFromRegex(p, /^\[A-Z\]\{(\d+)\}$/, CHAR_SETS.UPPER, prng),
+  },
 ];
 
 /**
@@ -128,7 +131,7 @@ export function tryFastPath(pattern: string, prng: Prng): string | null {
  */
 export function extractQuantifier(
   str: string,
-  startIndex: number
+  startIndex: number,
 ): { count: number; rawLength: number } | null {
   if (str[startIndex] !== '{') return null;
   const endIdx = str.indexOf('}', startIndex);
@@ -139,7 +142,7 @@ export function extractQuantifier(
 
   return {
     count,
-    rawLength: endIdx - startIndex + 1
+    rawLength: endIdx - startIndex + 1,
   };
 }
 

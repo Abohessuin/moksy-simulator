@@ -10,11 +10,11 @@ export default defineConfig({
   base: '/_moksy/',
   plugins: [react()],
   server: {
-    proxy: { '/_moksy/api': 'http://127.0.0.1:4500' }
+    proxy: { '/_moksy/api': 'http://127.0.0.1:4500' },
   },
   build: {
     outDir: path.resolve(configDirectory, 'dist/dashboard'),
     emptyOutDir: false,
-    sourcemap: true
-  }
+    sourcemap: true,
+  },
 });

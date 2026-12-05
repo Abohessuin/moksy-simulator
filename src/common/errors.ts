@@ -10,7 +10,11 @@ export class MoksyConfigError extends MoksyError {
   public filePath?: string;
 
   constructor(message: string, filePath?: string) {
-    super(filePath ? `[Moksy Config Error in ${filePath}]: ${message}` : `[Moksy Config Error]: ${message}`);
+    super(
+      filePath
+        ? `[Moksy Config Error in ${filePath}]: ${message}`
+        : `[Moksy Config Error]: ${message}`,
+    );
     this.name = 'MoksyConfigError';
     this.filePath = filePath;
   }
@@ -35,7 +39,10 @@ export class MoksyAgreementError extends MoksyError {
     if (context.row !== undefined) details.push(`Row: ${context.row}`);
     if (context.field) details.push(`Field: ${context.field}`);
 
-    const header = details.length > 0 ? `[Moksy Agreement Error (${details.join(' | ')})]` : '[Moksy Agreement Error]';
+    const header =
+      details.length > 0
+        ? `[Moksy Agreement Error (${details.join(' | ')})]`
+        : '[Moksy Agreement Error]';
     super(`${header}: ${message}`);
     this.name = 'MoksyAgreementError';
     this.context = context;

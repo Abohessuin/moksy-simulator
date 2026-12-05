@@ -93,13 +93,13 @@ export function parseNumericRule(
   key: string,
   rawVal: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): number {
   const isNumeric = fieldType === 'integer' || fieldType === 'number';
   if (!isNumeric) {
     throw new MoksyAgreementError(
       RULE_MESSAGES.TYPE_MISMATCH(key, 'integer or number', fieldType),
-      context
+      context,
     );
   }
   const val = Number(rawVal);
@@ -124,7 +124,7 @@ export function parseLengthRule(
   key: string,
   rawVal: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): number {
   if (fieldType !== 'string') {
     throw new MoksyAgreementError(RULE_MESSAGES.TYPE_MISMATCH(key, 'string', fieldType), context);
@@ -151,7 +151,7 @@ export function parseArrayItemRule(
   key: string,
   rawVal: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): number {
   if (fieldType !== 'array') {
     throw new MoksyAgreementError(RULE_MESSAGES.TYPE_MISMATCH(key, 'array', fieldType), context);
@@ -176,10 +176,13 @@ export function parseArrayItemRule(
 export function parsePatternRule(
   rawVal: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): string {
   if (fieldType !== 'string') {
-    throw new MoksyAgreementError(RULE_MESSAGES.TYPE_MISMATCH('pattern', 'string', fieldType), context);
+    throw new MoksyAgreementError(
+      RULE_MESSAGES.TYPE_MISMATCH('pattern', 'string', fieldType),
+      context,
+    );
   }
   const patternStr = cleanQuotes(rawVal);
   try {
@@ -232,7 +235,7 @@ export const DEFAULT_VALUE_PARSERS: Record<
     } catch {
       throw new MoksyAgreementError(RULE_MESSAGES.DEFAULT_INVALID_JSON('object', raw), context);
     }
-  }
+  },
 };
 
 /**
@@ -250,7 +253,7 @@ export const DEFAULT_VALUE_PARSERS: Record<
 export function parseDefaultValue(
   raw: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): unknown {
   const unquoted = cleanQuotes(raw);
   const parser = DEFAULT_VALUE_PARSERS[fieldType];
@@ -284,7 +287,7 @@ export const ENUM_ITEM_PARSERS: Record<
       throw new MoksyAgreementError(RULE_MESSAGES.ENUM_INVALID_BOOLEAN(valStr), context);
     }
     return bool;
-  }
+  },
 };
 
 /**
@@ -304,7 +307,7 @@ export const ENUM_ITEM_PARSERS: Record<
 export function parseEnumValues(
   raw: string,
   fieldType: FieldType,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): (string | number | boolean)[] {
   let cleaned = raw.trim();
   const hasBrackets = cleaned.startsWith('[') && cleaned.endsWith(']');
@@ -330,7 +333,12 @@ export function parseEnumValues(
  */
 export const RULE_KEYWORD_HANDLERS: Record<
   string,
-  (rawVal: string, fieldType: FieldType, target: FieldConstraints, context: RuleParseContext) => void
+  (
+    rawVal: string,
+    fieldType: FieldType,
+    target: FieldConstraints,
+    context: RuleParseContext,
+  ) => void
 > = {
   min: (rawVal, fieldType, target, context) => {
     target.min = parseNumericRule('min', rawVal, fieldType, context);
@@ -367,7 +375,7 @@ export const RULE_KEYWORD_HANDLERS: Record<
   },
   nullable: (rawVal, _fieldType, target) => {
     target.nullable = BOOLEAN_VALUE_MAP[rawVal.toLowerCase()] ?? true;
-  }
+  },
 };
 
 /**
@@ -385,22 +393,22 @@ export const BOUNDS_CHECK_RULES: Array<{
     nameB: 'max',
     keyA: 'min',
     keyB: 'max',
-    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_MIN_MAX
+    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_MIN_MAX,
   },
   {
     nameA: 'minLength',
     nameB: 'maxLength',
     keyA: 'minLength',
     keyB: 'maxLength',
-    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_LENGTH
+    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_LENGTH,
   },
   {
     nameA: 'minItems',
     nameB: 'maxItems',
     keyA: 'minItems',
     keyB: 'maxItems',
-    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_ITEMS
-  }
+    formatError: AGREEMENT_MESSAGES.UNSATISFIABLE_ITEMS,
+  },
 ];
 
 /**
@@ -414,7 +422,7 @@ export const BOUNDS_CHECK_RULES: Array<{
  */
 export function validateBoundsSatisfiability(
   constraints: FieldConstraints,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): void {
   for (const { keyA, keyB, formatError } of BOUNDS_CHECK_RULES) {
     const valA = constraints[keyA] as number | undefined;
@@ -436,7 +444,7 @@ export function applySingleRule(
   token: string,
   fieldType: FieldType,
   target: FieldConstraints,
-  context: RuleParseContext
+  context: RuleParseContext,
 ): void {
   const trimmed = token.trim();
   if (!trimmed || trimmed === '-') return;
@@ -458,7 +466,7 @@ export function applySingleRule(
   if (!handler) {
     throw new MoksyAgreementError(
       RULE_MESSAGES.UNKNOWN_KEY(key, Object.keys(RULE_KEYWORD_HANDLERS).join(', ')),
-      context
+      context,
     );
   }
 
@@ -487,7 +495,7 @@ export function applySingleRule(
 export function parseRules(
   rawRules: string,
   fieldType: FieldType,
-  context: RuleParseContext = {}
+  context: RuleParseContext = {},
 ): FieldConstraints {
   const constraints: FieldConstraints = {};
   if (isPlaceholderCell(rawRules)) {

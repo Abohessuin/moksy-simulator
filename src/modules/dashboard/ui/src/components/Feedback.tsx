@@ -6,7 +6,9 @@
  */
 export function ActionError({ message }: { message: string }) {
   return message ? (
-    <p className="note dangerText" role="alert">{message}</p>
+    <p className="note dangerText" role="alert">
+      {message}
+    </p>
   ) : null;
 }
 
@@ -32,5 +34,9 @@ export function DashboardError({ message, onRetry }: { message: string; onRetry:
  * @returns The dashboard loading element.
  */
 export function DashboardLoading() {
-  return <main className="fatal" role="status">Loading Moksy dashboard…</main>;
+  return (
+    <main className="fatal" role="status">
+      Loading Moksy dashboard…
+    </main>
+  );
 }

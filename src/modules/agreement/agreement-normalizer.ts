@@ -1,21 +1,14 @@
-import { MoksyAgreementError } from "../../common/errors.js";
-import { AGREEMENT_MESSAGES } from "../../common/messages.js";
-import {
-  isPlaceholderCell,
-  sanitizeWordText,
-} from "../../common/text-sanitizer.js";
+import { MoksyAgreementError } from '../../common/errors.js';
+import { AGREEMENT_MESSAGES } from '../../common/messages.js';
+import { isPlaceholderCell, sanitizeWordText } from '../../common/text-sanitizer.js';
 import {
   AuthType,
   BodyContentType,
   ErrorTrigger,
   FieldType,
   HttpMethod,
-} from "../../common/types.js";
-import {
-  RawEndpointBlock,
-  RawEndpointMetadata,
-  RawTable,
-} from "../docx/types.js";
+} from '../../common/types.js';
+import { RawEndpointBlock, RawEndpointMetadata, RawTable } from '../docx/types.js';
 import {
   AUTH_NORMALIZATION_MAP,
   BOOLEAN_VALUE_MAP,
@@ -24,10 +17,10 @@ import {
   REQUEST_BODY_MAP,
   SUCCESS_BODY_MAP,
   TYPE_MAP,
-} from "./constants.js";
-import { parseRules } from "./rule-parser.js";
-import { STATE_AGREEMENT_MESSAGES } from "./messages.js";
-import { buildJsonSchema, FieldRowForSchema } from "./schema-builder.js";
+} from './constants.js';
+import { parseRules } from './rule-parser.js';
+import { STATE_AGREEMENT_MESSAGES } from './messages.js';
+import { buildJsonSchema, FieldRowForSchema } from './schema-builder.js';
 import {
   NormalizedAgreement,
   NormalizedEndpoint,
@@ -35,7 +28,7 @@ import {
   ParsedRequestField,
   ParsedResponseField,
   RequestBehavior,
-} from "./types.js";
+} from './types.js';
 
 interface ErrorContext {
   filePath?: string;
@@ -57,10 +50,7 @@ interface ErrorContext {
  * normalizeMethod("POST", ctx); // Returns "POST"
  * normalizeMethod("INVALID", ctx); // Throws MoksyAgreementError
  */
-export function normalizeMethod(
-  rawMethod: string | undefined,
-  context: ErrorContext,
-): HttpMethod {
+export function normalizeMethod(rawMethod: string | undefined, context: ErrorContext): HttpMethod {
   if (!rawMethod) {
     throw new MoksyAgreementError(AGREEMENT_MESSAGES.MISSING_METHOD, context);
   }
@@ -68,10 +58,7 @@ export function normalizeMethod(
   const method = HTTP_METHOD_MAP[upper];
   if (!method) {
     throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_METHOD(
-        rawMethod,
-        Object.keys(HTTP_METHOD_MAP).join(", "),
-      ),
+      AGREEMENT_MESSAGES.INVALID_METHOD(rawMethod, Object.keys(HTTP_METHOD_MAP).join(', ')),
       context,
     );
   }
@@ -89,19 +76,13 @@ export function normalizeMethod(
  * normalizePath("/products", ctx); // Returns "/products"
  * normalizePath("products", ctx); // Throws MoksyAgreementError (must begin with "/")
  */
-export function normalizePath(
-  rawPath: string | undefined,
-  context: ErrorContext,
-): string {
+export function normalizePath(rawPath: string | undefined, context: ErrorContext): string {
   if (!rawPath) {
     throw new MoksyAgreementError(AGREEMENT_MESSAGES.MISSING_PATH, context);
   }
   const trimmed = rawPath.trim();
-  if (!trimmed.startsWith("/")) {
-    throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_PATH(trimmed),
-      context,
-    );
+  if (!trimmed.startsWith('/')) {
+    throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_PATH(trimmed), context);
   }
   return trimmed;
 }
@@ -110,9 +91,7 @@ export function normalizeCollection(rawCollection: string | undefined): string |
   if (!rawCollection || isPlaceholderCell(rawCollection)) return undefined;
   const collection = sanitizeWordText(rawCollection);
   if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(collection)) {
-    throw new MoksyAgreementError(
-      STATE_AGREEMENT_MESSAGES.COLLECTION_NAME_INVALID(collection)
-    );
+    throw new MoksyAgreementError(STATE_AGREEMENT_MESSAGES.COLLECTION_NAME_INVALID(collection));
   }
   return collection;
 }
@@ -121,20 +100,18 @@ export function parseRequestBehavior(rawBehavior: string): RequestBehavior | und
   if (isPlaceholderCell(rawBehavior)) return undefined;
   const normalized = sanitizeWordText(rawBehavior).trim();
   const keyword = normalized.toLowerCase();
-  if (keyword === "page") return { kind: "page" };
-  if (keyword === "pagesize") return { kind: "pageSize" };
+  if (keyword === 'page') return { kind: 'page' };
+  if (keyword === 'pagesize') return { kind: 'pageSize' };
 
   const match = normalized.match(/^(filter|search)\s*=\s*([A-Za-z][A-Za-z0-9_.]*)$/i);
   if (match) {
     return {
-      kind: match[1].toLowerCase() as "filter" | "search",
+      kind: match[1].toLowerCase() as 'filter' | 'search',
       recordField: match[2],
     };
   }
 
-  throw new MoksyAgreementError(
-    STATE_AGREEMENT_MESSAGES.BEHAVIOR_INVALID(rawBehavior)
-  );
+  throw new MoksyAgreementError(STATE_AGREEMENT_MESSAGES.BEHAVIOR_INVALID(rawBehavior));
 }
 
 /**
@@ -167,14 +144,11 @@ export function normalizeAuthentication(
   rawAuth: string | undefined,
   context: ErrorContext,
 ): AuthType {
-  if (!rawAuth) return "none";
+  if (!rawAuth) return 'none';
   const lower = rawAuth.toLowerCase().trim();
   const auth = AUTH_NORMALIZATION_MAP[lower];
   if (!auth) {
-    throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_AUTH(rawAuth),
-      context,
-    );
+    throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_AUTH(rawAuth), context);
   }
   return auth;
 }
@@ -201,16 +175,11 @@ export function normalizeRequestBodyType(
     const lower = rawBody.toLowerCase().trim();
     const type = REQUEST_BODY_MAP[lower];
     if (!type) {
-      throw new MoksyAgreementError(
-        AGREEMENT_MESSAGES.INVALID_REQUEST_BODY(rawBody),
-        context,
-      );
+      throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_REQUEST_BODY(rawBody), context);
     }
     return type;
   }
-  return method === "POST" || method === "PUT" || method === "PATCH"
-    ? "json"
-    : "none";
+  return method === 'POST' || method === 'PUT' || method === 'PATCH' ? 'json' : 'none';
 }
 
 /**
@@ -232,10 +201,7 @@ export function normalizeSuccessStatus(
   if (!rawStatus) return 200;
   const statusNum = parseInt(rawStatus.trim(), 10);
   if (Number.isNaN(statusNum) || statusNum < 200 || statusNum > 299) {
-    throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_SUCCESS_STATUS(rawStatus),
-      context,
-    );
+    throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_SUCCESS_STATUS(rawStatus), context);
   }
   return statusNum;
 }
@@ -258,19 +224,16 @@ export function normalizeSuccessBodyType(
   successStatus: number,
   context: ErrorContext,
 ): BodyContentType {
-  let bodyType: BodyContentType = successStatus === 204 ? "none" : "json";
+  let bodyType: BodyContentType = successStatus === 204 ? 'none' : 'json';
   if (rawBody) {
     const lower = rawBody.toLowerCase().trim();
     const type = SUCCESS_BODY_MAP[lower];
     if (!type) {
-      throw new MoksyAgreementError(
-        AGREEMENT_MESSAGES.INVALID_SUCCESS_BODY(rawBody),
-        context,
-      );
+      throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_SUCCESS_BODY(rawBody), context);
     }
     bodyType = type;
   }
-  if (successStatus === 204 && bodyType !== "none") {
+  if (successStatus === 204 && bodyType !== 'none') {
     throw new MoksyAgreementError(AGREEMENT_MESSAGES.NO_BODY_204, context);
   }
   return bodyType;
@@ -298,25 +261,15 @@ export function normalizeSuccessBodyType(
  * //   successBodyContentType: "json"
  * // }
  */
-export function normalizeEndpointMetadata(
-  metadata: RawEndpointMetadata,
-  baseCtx: ErrorContext,
-) {
-  const metaCtx: ErrorContext = { ...baseCtx, section: "Metadata" };
+export function normalizeEndpointMetadata(metadata: RawEndpointMetadata, baseCtx: ErrorContext) {
+  const metaCtx: ErrorContext = { ...baseCtx, section: 'Metadata' };
   const method = normalizeMethod(metadata.method, metaCtx);
   const path = normalizePath(metadata.path, metaCtx);
   const pathParamNames = extractPathParamNames(path);
   const collection = normalizeCollection(metadata.collection);
   const apiName = metadata.apiName?.trim() || `${method} ${path}`;
-  const authentication = normalizeAuthentication(
-    metadata.authentication,
-    metaCtx,
-  );
-  const requestBodyContentType = normalizeRequestBodyType(
-    metadata.requestBody,
-    method,
-    metaCtx,
-  );
+  const authentication = normalizeAuthentication(metadata.authentication, metaCtx);
+  const requestBodyContentType = normalizeRequestBodyType(metadata.requestBody, method, metaCtx);
   const successStatus = normalizeSuccessStatus(metadata.successStatus, metaCtx);
   const successBodyContentType = normalizeSuccessBodyType(
     metadata.successBody,
@@ -363,10 +316,7 @@ export function resolveTableColumnIndices(
     const idx = normalized.indexOf(col);
     if (idx === -1) {
       throw new MoksyAgreementError(
-        AGREEMENT_MESSAGES.MISSING_TABLE_COLUMNS(
-          tableName,
-          requiredColumns.join(", "),
-        ),
+        AGREEMENT_MESSAGES.MISSING_TABLE_COLUMNS(tableName, requiredColumns.join(', ')),
         context,
       );
     }
@@ -374,7 +324,7 @@ export function resolveTableColumnIndices(
   }
 
   // Also map optional columns if present
-  ["nullable", "rules", "default", "behavior"].forEach((col) => {
+  ['nullable', 'rules', 'default', 'behavior'].forEach((col) => {
     const idx = normalized.indexOf(col);
     if (idx !== -1) indexMap[col] = idx;
   });
@@ -397,63 +347,54 @@ export function parseRequestFieldRow(
   context: ErrorContext,
 ): ParsedRequestField | null {
   const rowCtx: ErrorContext = { ...context, row: rowIndex };
-  const rawField = row[indices["field"]]
-    ? sanitizeWordText(row[indices["field"]])
-    : "";
+  const rawField = row[indices['field']] ? sanitizeWordText(row[indices['field']]) : '';
   if (isPlaceholderCell(rawField)) return null;
 
-  const rawLoc = (row[indices["location"]] || "").toLowerCase().trim();
+  const rawLoc = (row[indices['location']] || '').toLowerCase().trim();
   const location = LOCATION_MAP[rawLoc];
   if (!location) {
     throw new MoksyAgreementError(
       AGREEMENT_MESSAGES.INVALID_LOCATION(
-        row[indices["location"]],
-        Object.keys(LOCATION_MAP).join(", "),
+        row[indices['location']],
+        Object.keys(LOCATION_MAP).join(', '),
       ),
       { ...rowCtx, field: rawField },
     );
   }
 
-  const rawType = (row[indices["type"]] || "").toLowerCase().trim();
+  const rawType = (row[indices['type']] || '').toLowerCase().trim();
   const type = TYPE_MAP[rawType];
   if (!type) {
     throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_TYPE(
-        row[indices["type"]],
-        Object.keys(TYPE_MAP).join(", "),
-      ),
+      AGREEMENT_MESSAGES.INVALID_TYPE(row[indices['type']], Object.keys(TYPE_MAP).join(', ')),
       { ...rowCtx, field: rawField },
     );
   }
 
-  const rawReq = (row[indices["required"]] || "").toLowerCase().trim();
+  const rawReq = (row[indices['required']] || '').toLowerCase().trim();
   const required = BOOLEAN_VALUE_MAP[rawReq] ?? false;
 
   const rawNull =
-    indices["nullable"] !== undefined && row[indices["nullable"]]
-      ? row[indices["nullable"]].toLowerCase().trim()
-      : "no";
+    indices['nullable'] !== undefined && row[indices['nullable']]
+      ? row[indices['nullable']].toLowerCase().trim()
+      : 'no';
   const nullable = BOOLEAN_VALUE_MAP[rawNull] ?? false;
 
   const rawRules =
-    indices["rules"] !== undefined && row[indices["rules"]]
-      ? row[indices["rules"]]
-      : "";
+    indices['rules'] !== undefined && row[indices['rules']] ? row[indices['rules']] : '';
   const constraints = parseRules(rawRules, type, {
     ...rowCtx,
     field: rawField,
   });
 
   const rawBehavior =
-    indices["behavior"] !== undefined && row[indices["behavior"]]
-      ? row[indices["behavior"]]
-      : "";
+    indices['behavior'] !== undefined && row[indices['behavior']] ? row[indices['behavior']] : '';
   const behavior = parseRequestBehavior(rawBehavior);
-  if (behavior && location !== "query") {
-    throw new MoksyAgreementError(
-        STATE_AGREEMENT_MESSAGES.BEHAVIOR_QUERY_ONLY,
-      { ...rowCtx, field: rawField },
-    );
+  if (behavior && location !== 'query') {
+    throw new MoksyAgreementError(STATE_AGREEMENT_MESSAGES.BEHAVIOR_QUERY_ONLY, {
+      ...rowCtx,
+      field: rawField,
+    });
   }
 
   return {
@@ -482,8 +423,8 @@ export function parseRequestFieldsTable(
 
   const indices = resolveTableColumnIndices(
     table.headers,
-    ["field", "location", "type", "required"],
-    "Request fields",
+    ['field', 'location', 'type', 'required'],
+    'Request fields',
     context,
   );
   const fields: ParsedRequestField[] = [];
@@ -531,16 +472,16 @@ export function buildRequestSchemas(
   requestBodyContentType: BodyContentType,
   baseCtx: ErrorContext,
 ) {
-  const pathRows = fields.filter((r) => r.location === "path");
-  const queryRows = fields.filter((r) => r.location === "query");
-  const headerRows = fields.filter((r) => r.location === "header");
-  const bodyRows = fields.filter((r) => r.location === "body");
+  const pathRows = fields.filter((r) => r.location === 'path');
+  const queryRows = fields.filter((r) => r.location === 'query');
+  const headerRows = fields.filter((r) => r.location === 'header');
+  const bodyRows = fields.filter((r) => r.location === 'body');
 
   const pathSchema =
     pathRows.length > 0
       ? buildJsonSchema(pathRows.map(toFieldRowForSchema), {
           ...baseCtx,
-          section: "Request fields (Path)",
+          section: 'Request fields (Path)',
         })
       : undefined;
 
@@ -548,7 +489,7 @@ export function buildRequestSchemas(
     queryRows.length > 0
       ? buildJsonSchema(queryRows.map(toFieldRowForSchema), {
           ...baseCtx,
-          section: "Request fields (Query)",
+          section: 'Request fields (Query)',
         })
       : undefined;
 
@@ -559,15 +500,15 @@ export function buildRequestSchemas(
             ...toFieldRowForSchema(r),
             field: r.field.toLowerCase(),
           })),
-          { ...baseCtx, section: "Request fields (Header)" },
+          { ...baseCtx, section: 'Request fields (Header)' },
         )
       : undefined;
 
   let bodySchema: any;
-  if (requestBodyContentType === "json" && bodyRows.length > 0) {
+  if (requestBodyContentType === 'json' && bodyRows.length > 0) {
     bodySchema = buildJsonSchema(bodyRows.map(toFieldRowForSchema), {
       ...baseCtx,
-      section: "Request fields (Body)",
+      section: 'Request fields (Body)',
     });
   }
 
@@ -589,36 +530,29 @@ export function parseSuccessResponseRow(
   context: ErrorContext,
 ): ParsedResponseField | null {
   const rowCtx: ErrorContext = { ...context, row: rowIndex };
-  const rawField = row[indices["field"]]
-    ? sanitizeWordText(row[indices["field"]])
-    : "";
+  const rawField = row[indices['field']] ? sanitizeWordText(row[indices['field']]) : '';
   if (isPlaceholderCell(rawField)) return null;
 
-  const rawType = (row[indices["type"]] || "").toLowerCase().trim();
+  const rawType = (row[indices['type']] || '').toLowerCase().trim();
   const type = TYPE_MAP[rawType];
   if (!type) {
     throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_TYPE(
-        row[indices["type"]],
-        Object.keys(TYPE_MAP).join(", "),
-      ),
+      AGREEMENT_MESSAGES.INVALID_TYPE(row[indices['type']], Object.keys(TYPE_MAP).join(', ')),
       { ...rowCtx, field: rawField },
     );
   }
 
-  const rawReq = (row[indices["required"]] || "").toLowerCase().trim();
+  const rawReq = (row[indices['required']] || '').toLowerCase().trim();
   const required = BOOLEAN_VALUE_MAP[rawReq] ?? false;
 
   const rawNull =
-    indices["nullable"] !== undefined && row[indices["nullable"]]
-      ? row[indices["nullable"]].toLowerCase().trim()
-      : "no";
+    indices['nullable'] !== undefined && row[indices['nullable']]
+      ? row[indices['nullable']].toLowerCase().trim()
+      : 'no';
   const nullable = BOOLEAN_VALUE_MAP[rawNull] ?? false;
 
   const rawRules =
-    indices["rules"] !== undefined && row[indices["rules"]]
-      ? row[indices["rules"]]
-      : "";
+    indices['rules'] !== undefined && row[indices['rules']] ? row[indices['rules']] : '';
   const constraints = parseRules(rawRules, type, {
     ...rowCtx,
     field: rawField,
@@ -647,19 +581,14 @@ export function parseSuccessResponseTable(
 
   const indices = resolveTableColumnIndices(
     table.headers,
-    ["field", "type", "required"],
-    "Success response",
+    ['field', 'type', 'required'],
+    'Success response',
     context,
   );
   const fields: ParsedResponseField[] = [];
 
   for (let i = 0; i < table.rows.length; i++) {
-    const parsed = parseSuccessResponseRow(
-      table.rows[i],
-      indices,
-      i + 1,
-      context,
-    );
+    const parsed = parseSuccessResponseRow(table.rows[i], indices, i + 1, context);
     if (parsed) fields.push(parsed);
   }
 
@@ -681,62 +610,50 @@ export function parseErrorFieldRow(
   context: ErrorContext,
 ): ParsedErrorField | null {
   const rowCtx: ErrorContext = { ...context, row: rowIndex };
-  const rawStatus = row[indices["status"]]
-    ? sanitizeWordText(row[indices["status"]])
-    : "";
+  const rawStatus = row[indices['status']] ? sanitizeWordText(row[indices['status']]) : '';
   if (isPlaceholderCell(rawStatus)) return null;
 
   const status = parseInt(rawStatus, 10);
   if (Number.isNaN(status) || status < 400 || status > 599) {
-    throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_ERROR_STATUS(rawStatus),
-      rowCtx,
-    );
+    throw new MoksyAgreementError(AGREEMENT_MESSAGES.INVALID_ERROR_STATUS(rawStatus), rowCtx);
   }
 
-  const rawTrigger = (row[indices["trigger"]] || "").toLowerCase().trim();
-  if (!["validation", "selected", "not_found"].includes(rawTrigger)) {
+  const rawTrigger = (row[indices['trigger']] || '').toLowerCase().trim();
+  if (!['validation', 'selected', 'not_found'].includes(rawTrigger)) {
     throw new MoksyAgreementError(
       AGREEMENT_MESSAGES.INVALID_ERROR_TRIGGER(
-        row[indices["trigger"]],
-        "validation, selected, not_found",
+        row[indices['trigger']],
+        'validation, selected, not_found',
       ),
       rowCtx,
     );
   }
   const trigger = rawTrigger as ErrorTrigger;
 
-  const rawField = row[indices["field"]]
-    ? sanitizeWordText(row[indices["field"]])
-    : "";
-  const rawType = (row[indices["type"]] || "").toLowerCase().trim();
+  const rawField = row[indices['field']] ? sanitizeWordText(row[indices['field']]) : '';
+  const rawType = (row[indices['type']] || '').toLowerCase().trim();
   const type = TYPE_MAP[rawType];
   if (!type) {
     throw new MoksyAgreementError(
-      AGREEMENT_MESSAGES.INVALID_TYPE(
-        row[indices["type"]],
-        Object.keys(TYPE_MAP).join(", "),
-      ),
+      AGREEMENT_MESSAGES.INVALID_TYPE(row[indices['type']], Object.keys(TYPE_MAP).join(', ')),
       { ...rowCtx, field: rawField },
     );
   }
 
   const rawReq =
-    indices["required"] !== undefined && row[indices["required"]]
-      ? row[indices["required"]].toLowerCase().trim()
-      : "yes";
+    indices['required'] !== undefined && row[indices['required']]
+      ? row[indices['required']].toLowerCase().trim()
+      : 'yes';
   const required = BOOLEAN_VALUE_MAP[rawReq] ?? true;
 
   const rawNull =
-    indices["nullable"] !== undefined && row[indices["nullable"]]
-      ? row[indices["nullable"]].toLowerCase().trim()
-      : "no";
+    indices['nullable'] !== undefined && row[indices['nullable']]
+      ? row[indices['nullable']].toLowerCase().trim()
+      : 'no';
   const nullable = BOOLEAN_VALUE_MAP[rawNull] ?? false;
 
   const rawRules =
-    indices["rules"] !== undefined && row[indices["rules"]]
-      ? row[indices["rules"]]
-      : "";
+    indices['rules'] !== undefined && row[indices['rules']] ? row[indices['rules']] : '';
   const constraints = parseRules(rawRules, type, {
     ...rowCtx,
     field: rawField,
@@ -768,14 +685,11 @@ export function parseErrorResponsesTable(
 
   const indices = resolveTableColumnIndices(
     table.headers,
-    ["status", "trigger", "field", "type"],
-    "Error responses",
+    ['status', 'trigger', 'field', 'type'],
+    'Error responses',
     context,
   );
-  const groupedRows: Record<
-    number,
-    { trigger: ErrorTrigger; rows: ParsedErrorField[] }
-  > = {};
+  const groupedRows: Record<number, { trigger: ErrorTrigger; rows: ParsedErrorField[] }> = {};
 
   for (let i = 0; i < table.rows.length; i++) {
     const parsed = parseErrorFieldRow(table.rows[i], indices, i + 1, context);
@@ -789,9 +703,7 @@ export function parseErrorResponsesTable(
 
   for (const [statusStr, { trigger, rows }] of Object.entries(groupedRows)) {
     const status = parseInt(statusStr, 10);
-    const validRows = rows.filter(
-      (r) => r.field && !isPlaceholderCell(r.field),
-    );
+    const validRows = rows.filter((r) => r.field && !isPlaceholderCell(r.field));
     const schema =
       validRows.length > 0
         ? buildJsonSchema(validRows.map(toFieldRowForSchema), {
@@ -816,47 +728,46 @@ export function normalizeSingleEndpoint(
   block: RawEndpointBlock,
   filePath?: string,
 ): NormalizedEndpoint {
-  const endpointStr = `${block.metadata.method || "UNKNOWN"} ${block.metadata.path || "UNKNOWN"}`;
+  const endpointStr = `${block.metadata.method || 'UNKNOWN'} ${block.metadata.path || 'UNKNOWN'}`;
   const baseCtx: ErrorContext = {
     filePath,
     endpoint: endpointStr,
-    section: "General",
+    section: 'General',
   };
 
   // 1. Metadata normalization
   const meta = normalizeEndpointMetadata(block.metadata, baseCtx);
 
   // 2. Request fields normalization & schema building
-  const parsedRequestFields = parseRequestFieldsTable(
-    block.requestFieldsTable,
-    { ...baseCtx, section: "Request fields" },
+  const parsedRequestFields = parseRequestFieldsTable(block.requestFieldsTable, {
+    ...baseCtx,
+    section: 'Request fields',
+  });
+  const { pathSchema, querySchema, headerSchema, bodySchema } = buildRequestSchemas(
+    parsedRequestFields,
+    meta.requestBodyContentType,
+    baseCtx,
   );
-  const { pathSchema, querySchema, headerSchema, bodySchema } =
-    buildRequestSchemas(
-      parsedRequestFields,
-      meta.requestBodyContentType,
-      baseCtx,
-    );
 
   // 3. Success response fields normalization
   let successResponseSchema: any;
-  if (meta.successBodyContentType === "json" && block.successResponseTable) {
-    const parsedResponseFields = parseSuccessResponseTable(
-      block.successResponseTable,
-      { ...baseCtx, section: "Success response fields" },
-    );
+  if (meta.successBodyContentType === 'json' && block.successResponseTable) {
+    const parsedResponseFields = parseSuccessResponseTable(block.successResponseTable, {
+      ...baseCtx,
+      section: 'Success response fields',
+    });
     if (parsedResponseFields.length > 0) {
-      successResponseSchema = buildJsonSchema(
-        parsedResponseFields.map(toFieldRowForSchema),
-        { ...baseCtx, section: "Success response fields" },
-      );
+      successResponseSchema = buildJsonSchema(parsedResponseFields.map(toFieldRowForSchema), {
+        ...baseCtx,
+        section: 'Success response fields',
+      });
     }
   }
 
   // 4. Error responses normalization
   const errorResponses = parseErrorResponsesTable(block.errorResponsesTable, {
     ...baseCtx,
-    section: "Error responses",
+    section: 'Error responses',
   });
 
   return {

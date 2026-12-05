@@ -1,4 +1,11 @@
-import { AuthType, BodyContentType, ErrorTrigger, FieldLocation, FieldType, HttpMethod } from '../../common/types.js';
+import {
+  AuthType,
+  BodyContentType,
+  ErrorTrigger,
+  FieldLocation,
+  FieldType,
+  HttpMethod,
+} from '../../common/types.js';
 
 export interface FieldConstraints {
   min?: number;

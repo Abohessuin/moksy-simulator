@@ -12,7 +12,7 @@ import { validateStatefulCollections } from './stateful-validator.js';
  */
 export function validateNoDuplicateOperations(
   endpoints: NormalizedEndpoint[],
-  filePath?: string
+  filePath?: string,
 ): void {
   const seenOperations = new Set<string>();
   for (const ep of endpoints) {
@@ -20,7 +20,7 @@ export function validateNoDuplicateOperations(
     if (seenOperations.has(opKey)) {
       throw new MoksyAgreementError(AGREEMENT_MESSAGES.DUPLICATE_OPERATION(opKey), {
         filePath,
-        endpoint: opKey
+        endpoint: opKey,
       });
     }
     seenOperations.add(opKey);
@@ -44,7 +44,7 @@ export function validatePathParameters(ep: NormalizedEndpoint, filePath?: string
     if (!declaredPathFieldNames.has(paramName)) {
       throw new MoksyAgreementError(
         AGREEMENT_MESSAGES.MISSING_PATH_PARAM_IN_TABLE(paramName, ep.path),
-        ctx
+        ctx,
       );
     }
   }
@@ -53,13 +53,13 @@ export function validatePathParameters(ep: NormalizedEndpoint, filePath?: string
     if (!ep.pathParamNames.includes(pathField.field)) {
       throw new MoksyAgreementError(
         AGREEMENT_MESSAGES.UNDECLARED_PATH_PARAM(pathField.field, ep.path),
-        { ...ctx, field: pathField.field }
+        { ...ctx, field: pathField.field },
       );
     }
     if (!pathField.required) {
       throw new MoksyAgreementError(
         AGREEMENT_MESSAGES.PATH_PARAM_MUST_BE_REQUIRED(pathField.field),
-        { ...ctx, field: pathField.field }
+        { ...ctx, field: pathField.field },
       );
     }
   }
@@ -77,7 +77,7 @@ export function validateNoBodyFor204(ep: NormalizedEndpoint, filePath?: string):
       throw new MoksyAgreementError(AGREEMENT_MESSAGES.NO_BODY_204, {
         filePath,
         endpoint: `${ep.method} ${ep.path}`,
-        section: 'Success response fields'
+        section: 'Success response fields',
       });
     }
   }
@@ -91,13 +91,13 @@ export function validateNoBodyFor204(ep: NormalizedEndpoint, filePath?: string):
  */
 export function validateValidationErrorTrigger(ep: NormalizedEndpoint, filePath?: string): void {
   const hasValidationTrigger = Object.values(ep.errorResponses).some(
-    (err) => err.trigger === 'validation'
+    (err) => err.trigger === 'validation',
   );
   if (!hasValidationTrigger) {
     throw new MoksyAgreementError(AGREEMENT_MESSAGES.MISSING_VALIDATION_TRIGGER, {
       filePath,
       endpoint: `${ep.method} ${ep.path}`,
-      section: 'Error responses'
+      section: 'Error responses',
     });
   }
 }
@@ -110,7 +110,7 @@ export function validateValidationErrorTrigger(ep: NormalizedEndpoint, filePath?
  */
 export function validateConfiguredResponses(
   agreement: NormalizedAgreement,
-  config: SimulatorConfig
+  config: SimulatorConfig,
 ): void {
   const endpointMap = new Map<string, NormalizedEndpoint>();
   for (const ep of agreement.endpoints) {
@@ -122,7 +122,7 @@ export function validateConfiguredResponses(
     if (!ep) {
       throw new MoksyConfigError(
         CONFIG_MESSAGES.ROUTE_NOT_IN_AGREEMENT(routeKey),
-        config.agreementPath
+        config.agreementPath,
       );
     }
 
@@ -133,7 +133,7 @@ export function validateConfiguredResponses(
       const available = [ep.successStatus, ...Object.keys(ep.errorResponses)].join(', ');
       throw new MoksyConfigError(
         CONFIG_MESSAGES.SELECTED_STATUS_NOT_IN_AGREEMENT(selectedStatus, routeKey, available),
-        config.agreementPath
+        config.agreementPath,
       );
     }
   }
@@ -145,10 +145,7 @@ export function validateConfiguredResponses(
  * @param {SimulatorConfig} [config] - Optional simulator configuration.
  * @throws {MoksyAgreementError | MoksyConfigError} When any startup check fails.
  */
-export function validateStartup(
-  agreement: NormalizedAgreement,
-  config?: SimulatorConfig
-): void {
+export function validateStartup(agreement: NormalizedAgreement, config?: SimulatorConfig): void {
   const filePath = agreement.filePath;
 
   validateNoDuplicateOperations(agreement.endpoints, filePath);

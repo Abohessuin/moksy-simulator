@@ -14,7 +14,7 @@ export function formatStartupBanner(serverUrl: string, endpoints: NormalizedEndp
     `  Listening at: ${serverUrl}`,
     `  Dashboard   : ${serverUrl}/_moksy`,
     `  Endpoints   : ${endpoints.length} active`,
-    '--------------------------------------------------------------'
+    '--------------------------------------------------------------',
   ];
 
   for (const ep of endpoints) {

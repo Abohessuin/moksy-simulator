@@ -16,7 +16,11 @@ interface EndpointDetailsContainerProps {
  * @param props - The selected endpoint and callbacks for refresh and notification.
  * @returns The connected endpoint details view.
  */
-export function EndpointDetailsContainer({ endpoint, onReload, onNotify }: EndpointDetailsContainerProps) {
+export function EndpointDetailsContainer({
+  endpoint,
+  onReload,
+  onNotify,
+}: EndpointDetailsContainerProps) {
   const [status, setStatus] = useState(endpoint.override ?? endpoint.successStatus);
   const { pending, error, run } = useAsyncAction();
 
@@ -39,7 +43,11 @@ export function EndpointDetailsContainer({ endpoint, onReload, onNotify }: Endpo
     void run(async () => {
       await applyResponseStatus(endpoint.key, status);
       await onReload();
-      onNotify(status === endpoint.successStatus ? 'Normal behavior applied' : `Response ${status} applied`);
+      onNotify(
+        status === endpoint.successStatus
+          ? 'Normal behavior applied'
+          : `Response ${status} applied`,
+      );
     });
   }
 

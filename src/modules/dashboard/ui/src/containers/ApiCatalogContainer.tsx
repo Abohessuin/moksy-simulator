@@ -20,7 +20,10 @@ export function ApiCatalogContainer({ endpoints, onReload, onNotify }: ApiCatalo
   const [selectedKey, setSelectedKey] = useState('');
   const [filter, setFilter] = useState<EndpointFilter>('all');
   const [search, setSearch] = useState('');
-  const visible = useMemo(() => filterEndpoints(endpoints, filter, search), [endpoints, filter, search]);
+  const visible = useMemo(
+    () => filterEndpoints(endpoints, filter, search),
+    [endpoints, filter, search],
+  );
   const groups = useMemo(() => groupEndpoints(visible), [visible]);
   const selected = selectEndpoint(visible, selectedKey);
   const visibleKey = selected?.key ?? '';

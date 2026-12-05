@@ -16,12 +16,13 @@ import { SimulatorConfig } from '../config/types.js';
  */
 export function loadAndValidateAgreement(
   docxPathOrBuffer: string | Buffer,
-  config?: SimulatorConfig
+  config?: SimulatorConfig,
 ): NormalizedAgreement {
   const elements = readDocxElements(docxPathOrBuffer);
   const blocks = extractEndpointBlocks(elements);
-  const sourceLabel = typeof docxPathOrBuffer === 'string' ? docxPathOrBuffer : 'in-memory-upload.docx';
+  const sourceLabel =
+    typeof docxPathOrBuffer === 'string' ? docxPathOrBuffer : 'in-memory-upload.docx';
   const agreement = normalizeAgreement(blocks, sourceLabel);
   validateStartup(agreement, config);
   return agreement;
-} 
+}

@@ -52,13 +52,13 @@ export const clone = <T>(value: T): T => structuredClone(value);
 export function mergeRecord(
   base: Record<string, unknown>,
   changes: Record<string, unknown>,
-  protectedFields: ReadonlySet<string> = new Set()
+  protectedFields: ReadonlySet<string> = new Set(),
 ): Record<string, unknown> {
   const allowedChanges = Object.fromEntries(
-    Object.entries(changes).filter(([key]) => !protectedFields.has(key))
+    Object.entries(changes).filter(([key]) => !protectedFields.has(key)),
   );
   return mergeWith(clone(base), clone(allowedChanges), (_baseValue, changeValue) =>
-    Array.isArray(changeValue) ? clone(changeValue) : undefined
+    Array.isArray(changeValue) ? clone(changeValue) : undefined,
   );
 }
 
@@ -83,10 +83,15 @@ export function mergeRecord(
  * // Returns: undefined
  */
 export function getNestedValue(record: Record<string, unknown>, fieldPath: string): unknown {
-  return fieldPath.split('.').reduce<unknown>((current, part) =>
-    current && typeof current === 'object' && !Array.isArray(current)
-      ? (current as Record<string, unknown>)[part]
-      : undefined, record);
+  return fieldPath
+    .split('.')
+    .reduce<unknown>(
+      (current, part) =>
+        current && typeof current === 'object' && !Array.isArray(current)
+          ? (current as Record<string, unknown>)[part]
+          : undefined,
+      record,
+    );
 }
 
 /**
@@ -151,7 +156,9 @@ export const findRecordIndex = (collection: CollectionDefinition, id: unknown): 
  * // Returns: A unique integer != 1 and != 2
  */
 export function generateUniqueIdentifier(
-  idSchema: Record<string, any>, records: Array<Record<string, unknown>>, prng: Prng
+  idSchema: Record<string, any>,
+  records: Array<Record<string, unknown>>,
+  prng: Prng,
 ): unknown {
   for (let attempt = 0; attempt < 100; attempt++) {
     const candidate = generateValue(idSchema, prng);
@@ -160,7 +167,8 @@ export function generateUniqueIdentifier(
   const numericIds = records.map(({ id }) => Number(id)).filter(Number.isFinite);
   const fallback = (numericIds.length ? Math.max(...numericIds) : 0) + 1;
   const numericType = schemaHasType(idSchema, 'integer') || schemaHasType(idSchema, 'number');
-  if (numericType && (idSchema.maximum === undefined || fallback <= idSchema.maximum)) return fallback;
+  if (numericType && (idSchema.maximum === undefined || fallback <= idSchema.maximum))
+    return fallback;
   throw new MoksyAgreementError(STATE_MESSAGES.UNIQUE_ID_FAILED);
 }
 
@@ -192,7 +200,9 @@ export function generateUniqueIdentifier(
  * // records[2].id assigned to unique id
  */
 export function ensureUniqueIdentifiers(
-  records: Array<Record<string, unknown>>, schema: Record<string, any>, prng: Prng
+  records: Array<Record<string, unknown>>,
+  schema: Record<string, any>,
+  prng: Prng,
 ): void {
   const idSchema = schema.properties?.id;
   if (!idSchema) return;

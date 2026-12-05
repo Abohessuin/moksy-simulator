@@ -15,5 +15,5 @@ export const STATE_AGREEMENT_MESSAGES = {
   BEHAVIOR_TARGET_MISSING: (field: string, collection: string) =>
     `Behavior target "${field}" is not present in collection "${collection}" records`,
   ID_FIELD_REQUIRED: (collection: string) =>
-    `Collection "${collection}" record schema must define an "id" field`
+    `Collection "${collection}" record schema must define an "id" field`,
 } as const;

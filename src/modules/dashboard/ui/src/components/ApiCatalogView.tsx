@@ -20,7 +20,16 @@ interface ApiCatalogViewProps {
  * @returns The endpoint catalog element.
  */
 export function ApiCatalogView(props: ApiCatalogViewProps) {
-  const { groups, selectedKey, filter, search, children, onSelect, onFilterChange, onSearchChange } = props;
+  const {
+    groups,
+    selectedKey,
+    filter,
+    search,
+    children,
+    onSelect,
+    onFilterChange,
+    onSearchChange,
+  } = props;
   return (
     <div className="split">
       <aside className="sidebar">
