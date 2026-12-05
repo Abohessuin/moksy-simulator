@@ -6,7 +6,10 @@ import { SimulatorConfig } from '../../src/modules/config/types.js';
 import { createApp } from '../../src/server/app.js';
 
 describe('stateful collection journey', () => {
-  const agreementPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const agreementPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
   const apps: FastifyInstance[] = [];
   const config: SimulatorConfig = {
     host: '127.0.0.1',
@@ -55,7 +58,7 @@ describe('stateful collection journey', () => {
         name: 'Ahmed Laptop',
         price: 850,
         category: 'electronics',
-        tags: ['work'],
+        inStock: true,
       },
     });
     expect(createResponse.statusCode).toBe(201);
@@ -113,7 +116,7 @@ describe('stateful collection journey', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Before replace', price: 10, category: 'books' },
+      payload: { name: 'Before replace', price: 10, category: 'books', inStock: true },
     });
     const created = JSON.parse(createdResponse.payload);
 
@@ -143,7 +146,7 @@ describe('stateful collection journey', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'FailureOnly', price: 20, category: 'books' },
+      payload: { name: 'FailureOnly', price: 20, category: 'books', inStock: true },
     });
     expect(failedCreate.statusCode).toBe(500);
 

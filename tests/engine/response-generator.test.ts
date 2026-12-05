@@ -6,7 +6,10 @@ import { createPrng } from '../../src/modules/engine/generation/prng.js';
 import { NormalizedEndpoint } from '../../src/modules/agreement/types.js';
 
 describe('response-generator', () => {
-  const sampleDocxPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const sampleDocxPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
   let getEndpoint: NormalizedEndpoint;
   let postEndpoint: NormalizedEndpoint;
 
@@ -36,7 +39,7 @@ describe('response-generator', () => {
     }
   });
 
-  it('generates a valid 201 response with tags array for POST /products', () => {
+  it('generates a valid 201 response for POST /products', () => {
     const prng = createPrng(100);
     const response = generateResponse(postEndpoint, undefined, prng);
 
@@ -46,7 +49,6 @@ describe('response-generator', () => {
     expect(typeof response.body.name).toBe('string');
     expect(typeof response.body.price).toBe('number');
     expect(typeof response.body.inStock).toBe('boolean');
-    expect(Array.isArray(response.body.tags)).toBe(true);
   });
 
   it('returns status 204 with no body for 204 endpoints', () => {

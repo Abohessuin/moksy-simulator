@@ -6,7 +6,10 @@ import { EngineRequest } from '../../src/modules/engine/types.js';
 import { NormalizedEndpoint } from '../../src/modules/agreement/types.js';
 
 describe('request-validator', () => {
-  const sampleDocxPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const sampleDocxPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
   let getEndpoint: NormalizedEndpoint;
   let postEndpoint: NormalizedEndpoint;
 
@@ -119,7 +122,6 @@ describe('request-validator', () => {
           price: 99.99,
           category: 'electronics',
           inStock: true,
-          tags: ['audio', 'wireless'],
         },
       };
 

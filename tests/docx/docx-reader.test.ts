@@ -4,20 +4,23 @@ import { readDocxElements } from '../../src/modules/docx/docx-reader.js';
 import { extractEndpointBlocks } from '../../src/modules/docx/table-extractor.js';
 
 describe('docx-reader & table-extractor', () => {
-  const sampleDocxPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const sampleDocxPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
 
   it('reads docx elements in sequence', () => {
     const elements = readDocxElements(sampleDocxPath);
     expect(elements.length).toBeGreaterThan(10);
     const tables = elements.filter((el) => el.type === 'table');
-    expect(tables.length).toBe(15); // 3 tables per endpoint * 5 endpoints
+    expect(tables.length).toBe(18); // 3 tables per endpoint * 6 endpoints
   });
 
-  it('extracts two endpoint blocks with all tables intact', () => {
+  it('extracts all endpoint blocks with their tables intact', () => {
     const elements = readDocxElements(sampleDocxPath);
     const blocks = extractEndpointBlocks(elements);
 
-    expect(blocks.length).toBe(5);
+    expect(blocks.length).toBe(6);
 
     // Endpoint 1: List products
     const ep1 = blocks[0];
@@ -29,7 +32,7 @@ describe('docx-reader & table-extractor', () => {
     expect(ep1.metadata.collection).toBe('products');
     expect(ep1.requestFieldsTable?.headers).toContain('Behavior');
     expect(ep1.requestFieldsTable?.rows.length).toBe(4);
-    expect(ep1.successResponseTable?.rows.length).toBe(7);
+    expect(ep1.successResponseTable?.rows.length).toBe(6);
     expect(ep1.errorResponsesTable?.rows.length).toBe(2);
 
     // Endpoint 2: Create product
@@ -40,8 +43,8 @@ describe('docx-reader & table-extractor', () => {
     expect(ep2.metadata.successStatus).toBe('201');
     expect(ep2.metadata.requestBody).toBe('json');
     expect(ep2.metadata.collection).toBe('products');
-    expect(ep2.requestFieldsTable?.rows.length).toBe(6);
-    expect(ep2.successResponseTable?.rows.length).toBe(7);
+    expect(ep2.requestFieldsTable?.rows.length).toBe(4);
+    expect(ep2.successResponseTable?.rows.length).toBe(5);
     expect(ep2.errorResponsesTable?.rows.length).toBe(2);
 
     expect(blocks[2].metadata.path).toBe('/products/{id}');

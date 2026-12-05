@@ -13,7 +13,10 @@ import { createApp } from '../../src/server/app.js';
 describe('dashboard module', () => {
   const apps: FastifyInstance[] = [];
   const temporaryDirectories: string[] = [];
-  const agreementPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const agreementPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
   const config: SimulatorConfig = {
     host: '127.0.0.1',
     port: 4500,
@@ -145,7 +148,7 @@ describe('dashboard module', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Blocked', price: 10, category: 'books' },
+      payload: { name: 'Blocked', price: 10, category: 'books', inStock: true },
     });
     expect(forced.statusCode).toBe(500);
     expect(controller.snapshotCollections()[0].records).toHaveLength(before);
@@ -158,7 +161,7 @@ describe('dashboard module', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Created', price: 10, category: 'books' },
+      payload: { name: 'Created', price: 10, category: 'books', inStock: true },
     });
     expect(normal.statusCode).toBe(201);
     expect(controller.snapshotCollections()[0].records).toHaveLength(before + 1);
@@ -209,7 +212,7 @@ describe('dashboard module', () => {
     const created = await app.inject({
       method: 'POST',
       url: '/products',
-      payload: { name: 'Temporary', price: 10, category: 'books' },
+      payload: { name: 'Temporary', price: 10, category: 'books', inStock: true },
     });
     expect(created.statusCode).toBe(201);
     const stopped = await app.inject({

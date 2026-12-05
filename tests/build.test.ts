@@ -14,7 +14,7 @@ describe('Rsbuild Output & Library Verification', () => {
   const indexDtsPath = path.resolve(distDir, 'index.d.ts');
   const cliDtsPath = path.resolve(distDir, 'cli.d.ts');
   const binScriptPath = path.resolve(rootDir, 'bin/moksy.js');
-  const templatePath = path.resolve(rootDir, 'templates/API_Agreement_Two_Examples.docx');
+  const templatePath = path.resolve(rootDir, 'tests/fixtures/API_Agreement_Products_Health.docx');
   const downloadableTemplatePath = path.resolve(rootDir, 'src/API_Agreement_Template.docx');
 
   it('should include the downloadable API agreement template', () => {
@@ -93,9 +93,11 @@ describe('Rsbuild Output & Library Verification', () => {
       binScriptPath,
       'validate',
       '-a',
-      './templates/API_Agreement_Two_Examples.docx',
+      './tests/fixtures/API_Agreement_Products_Health.docx',
     ]);
-    expect(stdout).toContain('Agreement "./templates/API_Agreement_Two_Examples.docx" is valid.');
-    expect(stdout).toContain('Loaded 5 endpoint(s):');
+    expect(stdout).toContain(
+      'Agreement "./tests/fixtures/API_Agreement_Products_Health.docx" is valid.',
+    );
+    expect(stdout).toContain('Loaded 6 endpoint(s):');
   });
 });

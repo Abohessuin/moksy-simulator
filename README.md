@@ -37,7 +37,7 @@ npm install -D moksy
 
 ### 1. Prepare an API agreement
 
-Use the [API Agreement Template](./src/API_Agreement_Template.docx) to define your endpoints, or start with the [Completed Example](./templates/API_Agreement_Two_Examples.docx).
+Use the [API Agreement Template](./src/API_Agreement_Template.docx) to define your endpoints.
 
 Save your agreement as `agreements/API_Agreement.docx`.
 
@@ -156,7 +156,6 @@ Relative file paths are resolved from the configuration file's location.
 Moksy uses structured Word agreements to define endpoints, request fields, response schemas, and validation rules.
 
 - [Blank API Agreement Template](./src/API_Agreement_Template.docx)
-- [Completed Agreement Example](./templates/API_Agreement_Two_Examples.docx)
 
 ## AI-Powered Agreement Generation
 

@@ -6,7 +6,10 @@ import { createApp } from '../../src/server/app.js';
 import { SimulatorConfig } from '../../src/modules/config/types.js';
 
 describe('Fastify HTTP Server Integration', () => {
-  const sampleDocxPath = path.resolve(process.cwd(), 'templates/API_Agreement_Two_Examples.docx');
+  const sampleDocxPath = path.resolve(
+    process.cwd(),
+    'tests/fixtures/API_Agreement_Products_Health.docx',
+  );
   let app: FastifyInstance;
 
   const baseConfig: SimulatorConfig = {
@@ -58,7 +61,6 @@ describe('Fastify HTTP Server Integration', () => {
         price: 199.99,
         category: 'electronics',
         inStock: true,
-        tags: ['gadget', 'wearable'],
       },
     });
 
@@ -131,7 +133,7 @@ describe('Fastify HTTP Server Integration', () => {
       method: 'POST',
       url: '/products',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Temporary', price: 1, category: 'books' },
+      payload: { name: 'Temporary', price: 1, category: 'books', inStock: true },
     });
     const id = JSON.parse(created.payload).id;
     const res = await app.inject({

@@ -7,18 +7,18 @@ import { MoksyConfigError } from '../../src/common/errors.js';
 describe('config-validator & config-loader', () => {
   it('validates a correct minimal config with defaults', () => {
     const valid = validateConfig({
-      agreementPath: './templates/API_Agreement_Two_Examples.docx',
+      agreementPath: './tests/fixtures/API_Agreement_Products_Health.docx',
     });
     expect(valid.host).toBe('127.0.0.1');
     expect(valid.port).toBe(4500);
     expect(valid.basePath).toBe('');
     expect(valid.allowedOrigins).toEqual(['*']);
-    expect(valid.agreementPath).toBe('./templates/API_Agreement_Two_Examples.docx');
+    expect(valid.agreementPath).toBe('./tests/fixtures/API_Agreement_Products_Health.docx');
   });
 
   it('validates and normalizes responses map', () => {
     const valid = validateConfig({
-      agreementPath: './templates/API_Agreement_Two_Examples.docx',
+      agreementPath: './tests/fixtures/API_Agreement_Products_Health.docx',
       responses: {
         'get /products': 200,
         'post /products': 201,
@@ -53,7 +53,7 @@ describe('config-validator & config-loader', () => {
 
   it('loads config with CLI overrides and resolves existing agreement path', () => {
     const config = loadConfig({
-      agreementPath: 'templates/API_Agreement_Two_Examples.docx',
+      agreementPath: 'tests/fixtures/API_Agreement_Products_Health.docx',
       port: 5000,
       host: '0.0.0.0',
     });
