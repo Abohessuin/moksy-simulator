@@ -1,10 +1,18 @@
 {
   "name": "moksy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "API Simulator that turns API agreements into callable mock endpoints",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abohessuin/moksy-simulator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Abohessuin/moksy-simulator/issues"
+  },
+  "homepage": "https://github.com/Abohessuin/moksy-simulator#readme",
   "type": "module",
   "bin": {
-    "moksy": "./bin/moksy.js"
+    "moksy": "bin/moksy.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,6 +30,7 @@
     "dist",
     "bin",
     "templates",
+    "docs/images",
     "src/API_Agreement_Template.docx"
   ],
   "scripts": {
