@@ -1,6 +1,6 @@
 {
   "name": "moksy",
-  "version": "0.1.0-rc.3",
+  "version": "0.1.0",
   "description": "API Simulator that turns API agreements into callable mock endpoints",
   "type": "module",
   "bin": {
