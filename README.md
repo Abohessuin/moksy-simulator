@@ -1,4 +1,6 @@
-<h1 align="center">moksy.</h1>
+<p align="center">
+  <img src="docs/images/moksy-logo.png" alt="Moksy" width="240">
+</p>
 <p align="center">Document-driven API mocking for frontend development.</p>
 <p align="center">Turn Word API agreements into working mock APIs without writing mock handlers or building a backend.</p>
 <p align="center">
