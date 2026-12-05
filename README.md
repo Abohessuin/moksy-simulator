@@ -1,6 +1,17 @@
-# Moksy
-
-**Turn Word API agreements into working mock APIs.**
+<h1 align="center">moksy.</h1>
+<p align="center">Document-driven API mocking for frontend development.</p>
+<p align="center">Turn Word API agreements into working mock APIs without writing mock handlers or building a backend.</p>
+<p align="center">
+  <a href="https://github.com/Abohessuin/moksy-simulator">GitHub</a>
+  ·
+  <a href="#quick-start">Documentation</a>
+  ·
+  <a href="#dashboard">Dashboard</a>
+</p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/moksy"><img src="https://img.shields.io/npm/v/moksy.svg" alt="npm version"></a>
+  <a href="https://github.com/Abohessuin/moksy-simulator/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-ISC-blue.svg" alt="ISC license"></a>
+</p>
 
 Moksy is a local API simulator that transforms structured Word (`.docx`) agreements into callable HTTP endpoints—without writing mock handlers or building a backend.
 
@@ -59,6 +70,20 @@ Your endpoints are now ready to use.
 Moksy includes a built-in dashboard for inspecting your API agreement, exploring available endpoints, and switching between declared mock responses.
 
 You can also download the agreement template directly from the dashboard.
+
+### Dashboard preview
+
+Review the active agreement and runtime configuration:
+
+![Moksy dashboard setup](docs/images/dashboard-setup.png)
+
+Browse generated endpoints, request contracts, pagination fields, and response behavior:
+
+![Moksy API catalog](docs/images/dashboard-api-catalog.png)
+
+Test a complete mock API workflow from the development dashboard:
+
+![Moksy API testing](docs/images/dashboard-testing.png)
 
 ### React Integration
 
